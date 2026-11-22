@@ -7,18 +7,21 @@
 const STUDIOS_DATA = {
   'Ritmos Latinos Cihualpilli': {
     profesores: 'Tony',
+    listaProfesores: ['Tony'],
     ritmos: ['Bachata', 'Salsa Lineal', 'Cumbia'],
     badgeClass: 'text-amber-400 bg-amber-500/10 border-amber-500/20',
     dotColor: '#f59e0b'
   },
   'Tlajo Baila': {
     profesores: 'Alan y Mich',
+    listaProfesores: ['Alan y Mich', 'Alan', 'Mich'],
     ritmos: ['Salsa Cubana'],
     badgeClass: 'text-rose-400 bg-rose-500/10 border-rose-500/20',
     dotColor: '#ef4444'
   },
   'Baila Club': {
     profesores: 'Harry, Enzo y Sofi',
+    listaProfesores: ['Harry, Enzo y Sofi', 'Harry', 'Enzo', 'Sofi'],
     ritmos: ['Salsa Cubana', 'Salsa Lineal', 'Cumbia', 'Bachata'],
     badgeClass: 'text-purple-400 bg-purple-500/10 border-purple-500/20',
     dotColor: '#a855f7'
@@ -715,7 +718,17 @@ function handleAddClassSubmit(e) {
   const estudio = document.getElementById('form-studio').value;
   const fecha = document.getElementById('form-date').value;
   const ritmo = document.getElementById('form-genre').value;
-  const profesor = document.getElementById('form-teacher').value.trim();
+  
+  // Obtener profesor desde lista desplegable o campo personalizado
+  const teacherSelect = document.getElementById('form-teacher');
+  const teacherCustom = document.getElementById('form-teacher-custom');
+  let profesor = teacherSelect ? teacherSelect.value : '';
+  if (profesor === 'Otro...' && teacherCustom && teacherCustom.value.trim()) {
+    profesor = teacherCustom.value.trim();
+  } else if (profesor === 'Otro...') {
+    profesor = 'Instructor';
+  }
+
   const nivel = document.getElementById('form-level').value;
   const titulo = document.getElementById('form-title').value.trim();
   const descripcion = document.getElementById('form-desc') ? document.getElementById('form-desc').value.trim() : '';
@@ -856,9 +869,10 @@ function openEditModal(video) {
 
   document.getElementById('form-edit-id').value = video.id;
   document.getElementById('form-studio').value = video.estudio || 'Otro';
+  syncStudioFormDefaults(video.profesor);
+
   document.getElementById('form-date').value = video.fecha || '';
   document.getElementById('form-genre').value = video.ritmo || 'Bachata';
-  document.getElementById('form-teacher').value = video.profesor || '';
   document.getElementById('form-level').value = video.nivel || 'Intermedio';
   document.getElementById('form-title').value = video.titulo || '';
   document.getElementById('form-desc').value = video.descripcion || '';
@@ -885,19 +899,58 @@ function closeAddModal() {
   document.body.classList.remove('overflow-hidden');
 }
 
-function syncStudioFormDefaults() {
+function syncStudioFormDefaults(teacherToSelect = null) {
   const studioSelect = document.getElementById('form-studio');
-  const teacherInput = document.getElementById('form-teacher');
+  const teacherSelect = document.getElementById('form-teacher');
+  const customTeacherInput = document.getElementById('form-teacher-custom');
   const genreSelect = document.getElementById('form-genre');
 
   const selectedStudio = studioSelect.value;
   const studioInfo = STUDIOS_DATA[selectedStudio];
 
-  if (studioInfo) {
-    teacherInput.value = studioInfo.profesores;
-    if (studioInfo.ritmos.length > 0) {
-      genreSelect.value = studioInfo.ritmos[0];
+  let teacherOptions = [];
+  if (studioInfo && studioInfo.listaProfesores) {
+    teacherOptions = [...studioInfo.listaProfesores];
+  } else {
+    teacherOptions = ['Instructor'];
+  }
+
+  // Si se pasa un profesor que no esté en la lista predefinida y no sea 'Otro...'
+  if (teacherToSelect && !teacherOptions.includes(teacherToSelect) && teacherToSelect !== 'Otro...') {
+    teacherOptions.push(teacherToSelect);
+  }
+
+  teacherOptions.push('Otro...');
+
+  teacherSelect.innerHTML = teacherOptions.map(t => {
+    return `<option value="${escapeHTML(t)}">${escapeHTML(t)}</option>`;
+  }).join('');
+
+  // Asignar selección
+  if (teacherToSelect && teacherOptions.includes(teacherToSelect)) {
+    teacherSelect.value = teacherToSelect;
+    if (customTeacherInput) {
+      customTeacherInput.classList.add('hidden');
+      customTeacherInput.value = '';
     }
+  } else if (teacherToSelect && teacherToSelect !== 'Otro...') {
+    teacherSelect.value = 'Otro...';
+    if (customTeacherInput) {
+      customTeacherInput.value = teacherToSelect;
+      customTeacherInput.classList.remove('hidden');
+    }
+  } else {
+    teacherSelect.value = teacherOptions[0];
+    if (customTeacherInput) {
+      customTeacherInput.classList.add('hidden');
+      customTeacherInput.value = '';
+    }
+  }
+
+  // En modo creación, pre-seleccionar el primer ritmo característico
+  const isEditing = Boolean(document.getElementById('form-edit-id').value);
+  if (!isEditing && studioInfo && studioInfo.ritmos && studioInfo.ritmos.length > 0) {
+    genreSelect.value = studioInfo.ritmos[0];
   }
 }
 
@@ -1073,7 +1126,25 @@ function setupEventListeners() {
   document.getElementById('btn-open-add').addEventListener('click', openAddModal);
   document.getElementById('btn-close-add').addEventListener('click', closeAddModal);
   document.getElementById('btn-delete-class').addEventListener('click', handleDeleteClass);
-  document.getElementById('form-studio').addEventListener('change', syncStudioFormDefaults);
+  document.getElementById('form-studio').addEventListener('change', () => syncStudioFormDefaults());
+
+  // Selector de profesor y campo personalizado
+  const teacherSelect = document.getElementById('form-teacher');
+  if (teacherSelect) {
+    teacherSelect.addEventListener('change', () => {
+      const customTeacherInput = document.getElementById('form-teacher-custom');
+      if (customTeacherInput) {
+        if (teacherSelect.value === 'Otro...') {
+          customTeacherInput.classList.remove('hidden');
+          customTeacherInput.focus();
+        } else {
+          customTeacherInput.classList.add('hidden');
+          customTeacherInput.value = '';
+        }
+      }
+    });
+  }
+
   document.getElementById('add-modal').addEventListener('click', (e) => {
     if (e.target === e.currentTarget) closeAddModal();
   });
