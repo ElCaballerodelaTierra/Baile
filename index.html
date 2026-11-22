@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Práctica de Baile | Catálogo de Coreografías</title>
-  <meta name="description" content="Catálogo y reproductor para practicar coreografías de Bachata, Cumbia, Salsa Cubana y Salsa Lineal.">
+  <title>CoreoBaile | Catálogo y Práctica de Coreografías</title>
+  <meta name="description" content="Catálogo y reproductor para practicar coreografías de Bachata, Cumbia, Salsa Cubana y Salsa Lineal en tus academias favoritas.">
   <meta name="theme-color" content="#0a0d14">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -40,7 +40,7 @@
   <header class="sticky top-0 z-30 glass-panel border-b border-white/10 px-4 py-3 sm:px-6">
     <div class="max-w-2xl mx-auto flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-rose-500 to-amber-500 flex items-center justify-center shadow-lg shadow-rose-500/20">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-rose-500 via-purple-500 to-amber-500 flex items-center justify-center shadow-lg shadow-rose-500/20">
           <i data-lucide="music-2" class="w-5 h-5 text-white"></i>
         </div>
         <div>
@@ -68,7 +68,7 @@
       <input 
         type="search" 
         id="search-input" 
-        placeholder="Buscar figura (ej: enchufla, onda, giro)..." 
+        placeholder="Buscar figura, profesor, estudio o notas..." 
         class="w-full bg-[#121826] border border-white/10 rounded-xl pl-10 pr-10 py-2.5 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-rose-500/60 focus:ring-1 focus:ring-rose-500/60 transition-all"
       >
       <button id="clear-search" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1">
@@ -76,23 +76,61 @@
       </button>
     </div>
 
+    <!-- SELECTOR DE ESTUDIOS DE BAILE (Deslizable en móvil) -->
+    <div class="space-y-1.5">
+      <div class="flex items-center justify-between text-[11px] text-slate-400 px-0.5 font-medium">
+        <span class="flex items-center gap-1">
+          <i data-lucide="building-2" class="w-3.5 h-3.5 text-indigo-400"></i>
+          <span>Estudio de Baile:</span>
+        </span>
+        <span id="active-studio-hint" class="text-slate-500">Todos los estudios</span>
+      </div>
+
+      <div class="flex items-center gap-2 overflow-x-auto pb-1 hide-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
+        <button class="filter-studio-btn active flex-shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition-all bg-white text-slate-900 shadow-sm" data-studio="all">
+          Todos los estudios
+        </button>
+        <button class="filter-studio-btn flex-shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition-all bg-[#121826] text-slate-300 hover:bg-[#1a2236] border border-white/10 flex items-center gap-1.5" data-studio="Ritmos Latinos Cihualpilli">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span>Cihualpilli <span class="text-[10px] text-slate-400 font-normal">(Tony)</span></span>
+        </button>
+        <button class="filter-studio-btn flex-shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition-all bg-[#121826] text-slate-300 hover:bg-[#1a2236] border border-white/10 flex items-center gap-1.5" data-studio="Tlajo Baila">
+          <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+          <span>Tlajo Baila <span class="text-[10px] text-slate-400 font-normal">(Alan y Mich)</span></span>
+        </button>
+        <button class="filter-studio-btn flex-shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition-all bg-[#121826] text-slate-300 hover:bg-[#1a2236] border border-white/10 flex items-center gap-1.5" data-studio="Baila Club">
+          <span class="w-2 h-2 rounded-full bg-purple-400"></span>
+          <span>Baila Club <span class="text-[10px] text-slate-400 font-normal">(Harry, Enzo, Sofi)</span></span>
+        </button>
+      </div>
+    </div>
+
     <!-- SELECTOR HORIZONTAL DE RITMOS (Deslizable en móvil) -->
-    <div class="flex items-center gap-2 overflow-x-auto pb-1 hide-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
-      <button class="filter-genre-btn active flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all bg-white text-slate-900 shadow-sm" data-genre="all">
-        Todos <span id="count-all" class="ml-1 opacity-70 text-[10px]">0</span>
-      </button>
-      <button class="filter-genre-btn flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all bg-[#121826] text-slate-300 hover:bg-[#1a2236] border border-white/10" data-genre="Bachata">
-        🌸 Bachata <span id="count-bachata" class="ml-1 opacity-70 text-[10px]">0</span>
-      </button>
-      <button class="filter-genre-btn flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all bg-[#121826] text-slate-300 hover:bg-[#1a2236] border border-white/10" data-genre="Cumbia">
-        ☀️ Cumbia <span id="count-cumbia" class="ml-1 opacity-70 text-[10px]">0</span>
-      </button>
-      <button class="filter-genre-btn flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all bg-[#121826] text-slate-300 hover:bg-[#1a2236] border border-white/10" data-genre="Salsa Cubana">
-        🔥 Salsa Cubana <span id="count-cubana" class="ml-1 opacity-70 text-[10px]">0</span>
-      </button>
-      <button class="filter-genre-btn flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all bg-[#121826] text-slate-300 hover:bg-[#1a2236] border border-white/10" data-genre="Salsa Lineal">
-        ⚡ Salsa Lineal <span id="count-lineal" class="ml-1 opacity-70 text-[10px]">0</span>
-      </button>
+    <div class="space-y-1.5 pt-1">
+      <div class="flex items-center justify-between text-[11px] text-slate-400 px-0.5 font-medium">
+        <span class="flex items-center gap-1">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-rose-400"></i>
+          <span>Ritmo musical:</span>
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2 overflow-x-auto pb-1 hide-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
+        <button class="filter-genre-btn active flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-all bg-white text-slate-900 shadow-sm" data-genre="all">
+          Todos los ritmos <span id="count-all" class="ml-1 opacity-70 text-[10px]">0</span>
+        </button>
+        <button class="filter-genre-btn flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-all bg-[#121826] text-slate-300 hover:bg-[#1a2236] border border-white/10" data-genre="Bachata">
+          🌸 Bachata <span id="count-bachata" class="ml-1 opacity-70 text-[10px]">0</span>
+        </button>
+        <button class="filter-genre-btn flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-all bg-[#121826] text-slate-300 hover:bg-[#1a2236] border border-white/10" data-genre="Cumbia">
+          ☀️ Cumbia <span id="count-cumbia" class="ml-1 opacity-70 text-[10px]">0</span>
+        </button>
+        <button class="filter-genre-btn flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-all bg-[#121826] text-slate-300 hover:bg-[#1a2236] border border-white/10" data-genre="Salsa Cubana">
+          🔥 Salsa Cubana <span id="count-cubana" class="ml-1 opacity-70 text-[10px]">0</span>
+        </button>
+        <button class="filter-genre-btn flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-all bg-[#121826] text-slate-300 hover:bg-[#1a2236] border border-white/10" data-genre="Salsa Lineal">
+          ⚡ Salsa Lineal <span id="count-lineal" class="ml-1 opacity-70 text-[10px]">0</span>
+        </button>
+      </div>
     </div>
 
     <!-- FILTROS SECUNDARIOS: ORDEN Y ESTADO -->
@@ -123,12 +161,12 @@
         <i data-lucide="video-off" class="w-6 h-6"></i>
       </div>
       <h3 class="text-sm font-semibold text-slate-300">No se encontraron coreografías</h3>
-      <p class="text-xs text-slate-500 max-w-xs mx-auto">Prueba cambiando los filtros o agregando una nueva clase con el botón superior.</p>
+      <p class="text-xs text-slate-500 max-w-xs mx-auto">Prueba cambiando los filtros de ritmo o estudio de baile.</p>
     </div>
   </main>
 
   <!-- ======================================================== -->
-  <!-- MODAL / REPRODUCTOR DE PRÁCTICA CON MODO ESPEJO          -->
+  <!-- MODAL / REPRODUCTOR DE PRÁCTICA CON MODO ESPEJO Y VELOCIDAD -->
   <!-- ======================================================== -->
   <div id="player-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden flex flex-col justify-end sm:justify-center p-0 sm:p-4">
     <div class="bg-[#121826] w-full max-w-2xl mx-auto rounded-t-2xl sm:rounded-2xl border border-white/10 max-h-[95vh] flex flex-col overflow-hidden animate-slide-up shadow-2xl">
@@ -151,12 +189,19 @@
         </div>
 
         <!-- Barra de herramientas de práctica -->
-        <div class="flex items-center justify-between w-full pt-2.5 px-1 text-xs">
+        <div class="flex flex-wrap items-center justify-between w-full pt-2.5 px-1 gap-2 text-xs">
           <!-- Botón MODO ESPEJO -->
           <button id="btn-toggle-mirror" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 text-xs font-semibold transition-all">
             <i data-lucide="flip-horizontal" class="w-4 h-4 text-amber-400"></i>
             <span>Modo Espejo: <strong id="mirror-status" class="text-slate-400">Desactivado</strong></span>
           </button>
+
+          <!-- Controles de Velocidad (Para videos nativos / MP4) -->
+          <div id="speed-controls" class="flex items-center gap-1 bg-white/5 rounded-lg p-0.5 border border-white/10">
+            <button class="speed-btn px-2 py-1 rounded text-[11px] text-slate-300 hover:bg-white/10" data-speed="0.5">0.5x</button>
+            <button class="speed-btn px-2 py-1 rounded text-[11px] text-slate-300 hover:bg-white/10" data-speed="0.75">0.75x</button>
+            <button class="speed-btn px-2 py-1 rounded text-[11px] font-bold bg-white text-slate-900" data-speed="1.0">1.0x</button>
+          </div>
 
           <!-- Toggle Formato Vertical / Horizontal -->
           <button id="btn-toggle-aspect" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 text-xs">
@@ -169,15 +214,19 @@
       <!-- Detalles, Figuras y Notas de la clase -->
       <div class="p-4 overflow-y-auto space-y-4 max-h-[40vh] hide-scrollbar text-xs">
         
-        <!-- Fecha y profesor -->
-        <div class="flex items-center justify-between text-slate-400 border-b border-white/5 pb-2.5">
+        <!-- Estudio, Fecha y Profesor -->
+        <div class="grid grid-cols-2 gap-2 text-slate-300 border-b border-white/5 pb-2.5">
+          <div class="flex items-center gap-1.5">
+            <i data-lucide="building-2" class="w-3.5 h-3.5 text-indigo-400"></i>
+            <span id="player-studio" class="font-semibold text-white">Estudio</span>
+          </div>
           <div class="flex items-center gap-1.5">
             <i data-lucide="calendar" class="w-3.5 h-3.5 text-rose-400"></i>
             <span id="player-date">Fecha de clase</span>
           </div>
-          <div class="flex items-center gap-1.5">
+          <div class="flex items-center gap-1.5 col-span-2">
             <i data-lucide="user" class="w-3.5 h-3.5 text-amber-400"></i>
-            <span id="player-teacher">Profesor</span>
+            <span id="player-teacher" class="text-slate-300">Profesor</span>
           </div>
         </div>
 
@@ -227,6 +276,17 @@
 
       <form id="add-class-form" class="p-4 overflow-y-auto space-y-3.5 text-xs text-slate-300">
         
+        <!-- Estudio de Baile -->
+        <div>
+          <label class="block mb-1 text-[11px] font-semibold text-slate-400">Estudio / Academia de Baile</label>
+          <select id="form-studio" required class="w-full bg-[#0a0d14] border border-white/10 rounded-lg px-2.5 py-2 text-white focus:outline-none focus:border-rose-500">
+            <option value="Ritmos Latinos Cihualpilli">Ritmos Latinos Cihualpilli (Profesor Tony)</option>
+            <option value="Tlajo Baila">Tlajo Baila (Profesores Alan y Mich)</option>
+            <option value="Baila Club">Baila Club (Profesores Harry, Enzo y Sofi)</option>
+            <option value="Otro">Otro estudio...</option>
+          </select>
+        </div>
+
         <!-- Fecha y Ritmo -->
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -244,34 +304,11 @@
           </div>
         </div>
 
-        <!-- Título -->
-        <div>
-          <label class="block mb-1 text-[11px] font-semibold text-slate-400">Título / Nombre de la combinación</label>
-          <input type="text" id="form-title" placeholder="Ej: Enchufla doble con Dile que no" required class="w-full bg-[#0a0d14] border border-white/10 rounded-lg px-3 py-2 text-white placeholder-slate-600 focus:outline-none focus:border-rose-500">
-        </div>
-
-        <!-- URL del video (Google Drive, OneDrive o YouTube) -->
-        <div>
-          <label class="block mb-1 text-[11px] font-semibold text-slate-400">
-            Enlace del video (Google Drive, OneDrive o YouTube)
-          </label>
-          <input type="url" id="form-url" placeholder="https://drive.google.com/file/d/... o https://youtu.be/..." required class="w-full bg-[#0a0d14] border border-white/10 rounded-lg px-3 py-2 text-white placeholder-slate-600 focus:outline-none focus:border-rose-500">
-          <p class="text-[10px] text-slate-500 mt-1">
-            💡 Pega el enlace de compartir de Google Drive, OneDrive o YouTube. El sistema lo adapta automáticamente para reproducirse.
-          </p>
-        </div>
-
-        <!-- Figuras (separadas por coma) -->
-        <div>
-          <label class="block mb-1 text-[11px] font-semibold text-slate-400">Figuras o pasos (separados por coma)</label>
-          <input type="text" id="form-steps" placeholder="Ej: Básico, Enchufla, Sombrero, Salida" class="w-full bg-[#0a0d14] border border-white/10 rounded-lg px-3 py-2 text-white placeholder-slate-600 focus:outline-none focus:border-rose-500">
-        </div>
-
         <!-- Profesor y Nivel -->
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block mb-1 text-[11px] font-semibold text-slate-400">Profesor / Estudio</label>
-            <input type="text" id="form-teacher" placeholder="Ej: Carlos y Sofía" class="w-full bg-[#0a0d14] border border-white/10 rounded-lg px-3 py-2 text-white placeholder-slate-600 focus:outline-none focus:border-rose-500">
+            <label class="block mb-1 text-[11px] font-semibold text-slate-400">Profesor(es)</label>
+            <input type="text" id="form-teacher" value="Tony" placeholder="Ej: Tony, Alan y Mich..." class="w-full bg-[#0a0d14] border border-white/10 rounded-lg px-3 py-2 text-white placeholder-slate-600 focus:outline-none focus:border-rose-500">
           </div>
           <div>
             <label class="block mb-1 text-[11px] font-semibold text-slate-400">Nivel</label>
@@ -283,10 +320,33 @@
           </div>
         </div>
 
+        <!-- Título -->
+        <div>
+          <label class="block mb-1 text-[11px] font-semibold text-slate-400">Título / Nombre de la combinación</label>
+          <input type="text" id="form-title" placeholder="Ej: Enchufla doble con Dile que no" required class="w-full bg-[#0a0d14] border border-white/10 rounded-lg px-3 py-2 text-white placeholder-slate-600 focus:outline-none focus:border-rose-500">
+        </div>
+
+        <!-- URL del video (Google Drive, OneDrive o YouTube) -->
+        <div>
+          <label class="block mb-1 text-[11px] font-semibold text-slate-400">
+            Enlace del video (Google Drive, OneDrive, YouTube o local)
+          </label>
+          <input type="text" id="form-url" placeholder="https://drive.google.com/file/d/... o videos/mivideo.mp4" required class="w-full bg-[#0a0d14] border border-white/10 rounded-lg px-3 py-2 text-white placeholder-slate-600 focus:outline-none focus:border-rose-500">
+          <p class="text-[10px] text-slate-500 mt-1">
+            💡 Acepta enlaces compartidos de Google Drive, OneDrive, YouTube o rutas de videos locales.
+          </p>
+        </div>
+
+        <!-- Figuras (separadas por coma) -->
+        <div>
+          <label class="block mb-1 text-[11px] font-semibold text-slate-400">Figuras o pasos (separados por coma)</label>
+          <input type="text" id="form-steps" placeholder="Ej: Básico, Enchufla, Sombrero, Salida" class="w-full bg-[#0a0d14] border border-white/10 rounded-lg px-3 py-2 text-white placeholder-slate-600 focus:outline-none focus:border-rose-500">
+        </div>
+
         <!-- Notas técnicas / Tips -->
         <div>
           <label class="block mb-1 text-[11px] font-semibold text-slate-400">Notas técnicas / Tips para no olvidar</label>
-          <textarea id="form-notes" rows="2" placeholder="Ej: En el tiempo 5 cuidar el brazo izquierdo. Pisar con la metatarso..." class="w-full bg-[#0a0d14] border border-white/10 rounded-lg px-3 py-2 text-white placeholder-slate-600 focus:outline-none focus:border-rose-500"></textarea>
+          <textarea id="form-notes" rows="2" placeholder="Ej: En el tiempo 5 cuidar el brazo izquierdo. Pisar con el metatarso..." class="w-full bg-[#0a0d14] border border-white/10 rounded-lg px-3 py-2 text-white placeholder-slate-600 focus:outline-none focus:border-rose-500"></textarea>
         </div>
 
         <!-- Botones de Acción -->
