@@ -58,93 +58,80 @@
     </div>
   </header>
 
-  <main class="max-w-2xl mx-auto px-4 pt-4 sm:px-6 space-y-4">
+  <main class="max-w-2xl mx-auto px-4 pt-2.5 sm:px-6 space-y-2">
 
-    <!-- BUSCADOR MÓVIL RÁPIDO -->
+    <!-- BUSCADOR MÓVIL COMPACTO -->
     <div class="relative">
-      <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+      <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
       <input 
         type="search" 
         id="search-input" 
-        placeholder="Buscar figura, profesor, estudio o notas..." 
-        class="w-full bg-[#121826] border border-white/10 rounded-xl pl-10 pr-10 py-2.5 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-rose-500/60 focus:ring-1 focus:ring-rose-500/60 transition-all"
+        placeholder="Buscar figura, ritmo, profesor, notas..." 
+        class="w-full bg-[#121826] border border-white/10 rounded-xl pl-9 pr-9 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-rose-500/60 focus:ring-1 focus:ring-rose-500/60 transition-all"
       >
-      <button id="clear-search" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1">
-        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+      <button id="clear-search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1">
+        <i data-lucide="x" class="w-3 h-3"></i>
       </button>
     </div>
 
-    <!-- SELECTOR DE ESTUDIOS DE BAILE (Deslizable en móvil) -->
-    <div class="space-y-1.5">
-      <div class="flex items-center justify-between text-[11px] text-slate-400 px-0.5 font-medium">
-        <span class="flex items-center gap-1">
-          <i data-lucide="building-2" class="w-3.5 h-3.5 text-indigo-400"></i>
-          <span>Estudio de Baile:</span>
-        </span>
-        <span id="active-studio-hint" class="text-slate-500">Todos los estudios</span>
-      </div>
-
-      <div class="flex items-center gap-2 overflow-x-auto pb-1 hide-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
-        <button class="filter-studio-btn active flex-shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition-all bg-white text-slate-900 shadow-sm" data-studio="all">
-          Todos los estudios
-        </button>
-        <button class="filter-studio-btn flex-shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition-all bg-[#121826] text-slate-300 hover:bg-[#1a2236] border border-white/10 flex items-center gap-1.5" data-studio="Ritmos Latinos Cihualpilli">
-          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-          <span>Cihualpilli <span class="text-[10px] text-slate-400 font-normal">(Tony)</span></span>
-        </button>
-        <button class="filter-studio-btn flex-shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition-all bg-[#121826] text-slate-300 hover:bg-[#1a2236] border border-white/10 flex items-center gap-1.5" data-studio="Tlajo Baila">
-          <span class="w-2 h-2 rounded-full bg-rose-400"></span>
-          <span>Tlajo Baila <span class="text-[10px] text-slate-400 font-normal">(Alan y Mich)</span></span>
-        </button>
-        <button class="filter-studio-btn flex-shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition-all bg-[#121826] text-slate-300 hover:bg-[#1a2236] border border-white/10 flex items-center gap-1.5" data-studio="Baila Club">
-          <span class="w-2 h-2 rounded-full bg-purple-400"></span>
-          <span>Baila Club <span class="text-[10px] text-slate-400 font-normal">(Harry, Enzo, Sofi)</span></span>
-        </button>
-      </div>
+    <!-- 1. FILTRO DE RITMO MUSICAL (PRIMERO) -->
+    <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
+      <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex-shrink-0 flex items-center gap-1 mr-0.5 select-none">
+        <i data-lucide="sparkles" class="w-3 h-3 text-rose-400"></i> Ritmo:
+      </span>
+      <button class="filter-genre-btn active flex-shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium transition-all bg-white text-slate-900 shadow-sm" data-genre="all">
+        Todos <span id="count-all" class="ml-0.5 text-[9px] opacity-75">0</span>
+      </button>
+      <button class="filter-genre-btn flex-shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium transition-all bg-[#121826] text-slate-300 hover:bg-[#1a2236] border border-white/10" data-genre="Bachata">
+        🌸 Bachata <span id="count-bachata" class="ml-0.5 text-[9px] opacity-75">0</span>
+      </button>
+      <button class="filter-genre-btn flex-shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium transition-all bg-[#121826] text-slate-300 hover:bg-[#1a2236] border border-white/10" data-genre="Cumbia">
+        ☀️ Cumbia <span id="count-cumbia" class="ml-0.5 text-[9px] opacity-75">0</span>
+      </button>
+      <button class="filter-genre-btn flex-shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium transition-all bg-[#121826] text-slate-300 hover:bg-[#1a2236] border border-white/10" data-genre="Salsa Cubana">
+        🔥 Salsa Cubana <span id="count-cubana" class="ml-0.5 text-[9px] opacity-75">0</span>
+      </button>
+      <button class="filter-genre-btn flex-shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium transition-all bg-[#121826] text-slate-300 hover:bg-[#1a2236] border border-white/10" data-genre="Salsa Lineal">
+        ⚡ Salsa Lineal <span id="count-lineal" class="ml-0.5 text-[9px] opacity-75">0</span>
+      </button>
     </div>
 
-    <!-- SELECTOR HORIZONTAL DE RITMOS (Deslizable en móvil) -->
-    <div class="space-y-1.5 pt-1">
-      <div class="flex items-center justify-between text-[11px] text-slate-400 px-0.5 font-medium">
-        <span class="flex items-center gap-1">
-          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-rose-400"></i>
-          <span>Ritmo musical:</span>
-        </span>
-      </div>
-
-      <div class="flex items-center gap-2 overflow-x-auto pb-1 hide-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
-        <button class="filter-genre-btn active flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-all bg-white text-slate-900 shadow-sm" data-genre="all">
-          Todos los ritmos <span id="count-all" class="ml-1 opacity-70 text-[10px]">0</span>
-        </button>
-        <button class="filter-genre-btn flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-all bg-[#121826] text-slate-300 hover:bg-[#1a2236] border border-white/10" data-genre="Bachata">
-          🌸 Bachata <span id="count-bachata" class="ml-1 opacity-70 text-[10px]">0</span>
-        </button>
-        <button class="filter-genre-btn flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-all bg-[#121826] text-slate-300 hover:bg-[#1a2236] border border-white/10" data-genre="Cumbia">
-          ☀️ Cumbia <span id="count-cumbia" class="ml-1 opacity-70 text-[10px]">0</span>
-        </button>
-        <button class="filter-genre-btn flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-all bg-[#121826] text-slate-300 hover:bg-[#1a2236] border border-white/10" data-genre="Salsa Cubana">
-          🔥 Salsa Cubana <span id="count-cubana" class="ml-1 opacity-70 text-[10px]">0</span>
-        </button>
-        <button class="filter-genre-btn flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-all bg-[#121826] text-slate-300 hover:bg-[#1a2236] border border-white/10" data-genre="Salsa Lineal">
-          ⚡ Salsa Lineal <span id="count-lineal" class="ml-1 opacity-70 text-[10px]">0</span>
-        </button>
-      </div>
+    <!-- 2. FILTRO DE ESTUDIO DE BAILE (SEGUNDO) -->
+    <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
+      <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex-shrink-0 flex items-center gap-1 mr-0.5 select-none">
+        <i data-lucide="building-2" class="w-3 h-3 text-indigo-400"></i> Estudio:
+      </span>
+      <button class="filter-studio-btn active flex-shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium transition-all bg-white text-slate-900 shadow-sm" data-studio="all">
+        Todos
+      </button>
+      <button class="filter-studio-btn flex-shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium transition-all bg-[#121826] text-slate-300 hover:bg-[#1a2236] border border-white/10 flex items-center gap-1" data-studio="Ritmos Latinos Cihualpilli">
+        <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+        <span>Cihualpilli</span>
+      </button>
+      <button class="filter-studio-btn flex-shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium transition-all bg-[#121826] text-slate-300 hover:bg-[#1a2236] border border-white/10 flex items-center gap-1" data-studio="Tlajo Baila">
+        <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>
+        <span>Tlajo Baila</span>
+      </button>
+      <button class="filter-studio-btn flex-shrink-0 px-2.5 py-1 rounded-full text-[11px] font-medium transition-all bg-[#121826] text-slate-300 hover:bg-[#1a2236] border border-white/10 flex items-center gap-1" data-studio="Baila Club">
+        <span class="w-1.5 h-1.5 rounded-full bg-purple-400"></span>
+        <span>Baila Club</span>
+      </button>
     </div>
 
-    <!-- FILTROS SECUNDARIOS: ORDEN Y ESTADO -->
-    <div class="flex items-center justify-between text-xs text-slate-400 pt-1">
-      <div class="flex items-center gap-2">
-        <label for="sort-order" class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Orden:</label>
-        <select id="sort-order" class="bg-[#121826] text-slate-300 border border-white/10 rounded-lg px-2 py-1 text-xs focus:outline-none focus:border-rose-500">
-          <option value="desc">Más recientes primero</option>
-          <option value="asc">Más antiguos primero</option>
+    <!-- 3. FILTROS SECUNDARIOS: ORDEN Y ESTADO COMPACTOS -->
+    <div class="flex items-center justify-between text-[11px] text-slate-400 pt-0.5">
+      <div class="flex items-center gap-1.5">
+        <label for="sort-order" class="text-[10px] uppercase tracking-wider text-slate-500 font-bold select-none">Orden:</label>
+        <select id="sort-order" class="bg-[#121826] text-slate-300 border border-white/10 rounded-lg px-2 py-0.5 text-[11px] focus:outline-none focus:border-rose-500">
+          <option value="desc">Más recientes</option>
+          <option value="asc">Más antiguos</option>
         </select>
       </div>
 
-      <div class="flex items-center gap-1.5">
-        <button id="filter-status-all" class="px-2 py-0.5 rounded text-[11px] font-medium bg-white/10 text-white">Todos</button>
-        <button id="filter-status-pending" class="px-2 py-0.5 rounded text-[11px] font-medium text-slate-400 hover:text-white">Por repasar</button>
-        <button id="filter-status-mastered" class="px-2 py-0.5 rounded text-[11px] font-medium text-slate-400 hover:text-white">Dominadas</button>
+      <div class="flex items-center gap-1 bg-[#121826] p-0.5 rounded-lg border border-white/10">
+        <button id="filter-status-all" class="px-2 py-0.5 rounded text-[10px] font-medium bg-white/15 text-white">Todos</button>
+        <button id="filter-status-pending" class="px-2 py-0.5 rounded text-[10px] font-medium text-slate-400 hover:text-white">Repasar</button>
+        <button id="filter-status-mastered" class="px-2 py-0.5 rounded text-[10px] font-medium text-slate-400 hover:text-white">Dominadas</button>
       </div>
     </div>
 
