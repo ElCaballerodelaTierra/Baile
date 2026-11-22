@@ -115,6 +115,7 @@ function getFallbackVideos() {
       profesor: "Tony",
       ritmo: "Bachata",
       titulo: "Clase de Bachata - Secuencia de pareja",
+      descripcion: "Secuencia de bachata sensual enfocada en la fluidez de giro con cambio de mano y remate suave en onda corporal.",
       nivel: "Intermedio",
       figuras: ["Paso Básico", "Giro con cambio de mano", "Onda y salida"],
       notas: "Marcar bien los tiempos del compás.",
@@ -128,6 +129,7 @@ function getFallbackVideos() {
       profesor: "Tony",
       ritmo: "Cumbia",
       titulo: "Clase de Cumbia - Vueltas y cruces",
+      descripcion: "Combinación rítmica de cumbia con rebote dinámico, giros guiados por dentro y cruce lateral por la espalda.",
       nivel: "Básico - Intermedio",
       figuras: ["Paso Cumbia", "Giro por dentro", "Paseo lateral"],
       notas: "Rebote constante y peso en los metatarsos.",
@@ -141,6 +143,7 @@ function getFallbackVideos() {
       profesor: "Alan y Mich",
       ritmo: "Salsa Cubana",
       titulo: "Clase de Salsa - Enchufla y combinaciones",
+      descripcion: "Rutina de casino cubano con enchufla doble dinámica, desplazamiento circular y cierre en dile que no.",
       nivel: "Intermedio",
       figuras: ["Paso Cubano", "Enchufla", "Dile que no"],
       notas: "Pisar el tiempo 1 con firmeza hacia atrás.",
@@ -182,13 +185,14 @@ function renderClasses() {
     const q = state.searchQuery.toLowerCase().trim();
     filtered = filtered.filter(v => {
       const titleMatch = v.titulo?.toLowerCase().includes(q);
+      const descMatch = v.descripcion?.toLowerCase().includes(q);
       const notesMatch = v.notas?.toLowerCase().includes(q);
       const teacherMatch = v.profesor?.toLowerCase().includes(q);
       const studioMatch = v.estudio?.toLowerCase().includes(q);
       const figuresMatch = v.figuras?.some(f => f.toLowerCase().includes(q));
       const dateMatch = v.fecha?.includes(q);
       const genreMatch = v.ritmo?.toLowerCase().includes(q);
-      return titleMatch || notesMatch || teacherMatch || studioMatch || figuresMatch || dateMatch || genreMatch;
+      return titleMatch || descMatch || notesMatch || teacherMatch || studioMatch || figuresMatch || dateMatch || genreMatch;
     });
   }
 
@@ -225,7 +229,66 @@ function renderClasses() {
 }
 
 /**
- * Genera el HTML de una tarjeta de clase para móvil
+ * Genera el elemento de miniatura según el origen del video (Local, YouTube, Drive, etc.)
+ */
+function getThumbnailHTML(video) {
+  const url = (video.videoUrl || '').trim();
+
+  // 1. Si tiene miniatura explícita personalizada
+  if (video.thumbnail) {
+    return `<img src="${escapeHTML(video.thumbnail)}" alt="${escapeHTML(video.titulo)}" loading="lazy" class="w-full h-full object-cover">`;
+  }
+
+  // 2. YouTube
+  const ytMatch = url.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})/);
+  if (ytMatch) {
+    const videoId = ytMatch[1];
+    return `<img src="https://img.youtube.com/vi/${videoId}/hqdefault.jpg" alt="${escapeHTML(video.titulo)}" loading="lazy" class="w-full h-full object-cover">`;
+  }
+
+  // 3. Video local o directo (MP4, WebM, MOV)
+  if (url.match(/\.(mp4|webm|mov)(\?.*)?$/i) || url.startsWith('videos/')) {
+    return `
+      <video 
+        src="${escapeHTML(url)}#t=0.5" 
+        preload="metadata" 
+        muted 
+        playsinline 
+        class="w-full h-full object-cover pointer-events-none">
+      </video>
+    `;
+  }
+
+  // 4. Google Drive
+  const gdriveMatch = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([a-zA-Z0-9_-]+)/);
+  if (gdriveMatch) {
+    const fileId = gdriveMatch[1];
+    return `
+      <img 
+        src="https://drive.google.com/thumbnail?id=${fileId}&sz=w600" 
+        alt="${escapeHTML(video.titulo)}" 
+        loading="lazy" 
+        class="w-full h-full object-cover"
+        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+      >
+      <div style="display:none;" class="w-full h-full bg-gradient-to-tr from-slate-900 to-indigo-950 items-center justify-center">
+        <i data-lucide="video" class="w-8 h-8 text-slate-500"></i>
+      </div>
+    `;
+  }
+
+  // 5. Fallback decorativo según género
+  const genreMeta = GENRE_CONFIG[video.ritmo] || { icon: '💃', colorHex: '#ec4899' };
+  return `
+    <div class="w-full h-full bg-gradient-to-br from-slate-900 via-[#161d2e] to-slate-950 flex flex-col items-center justify-center gap-1.5 p-4 text-center">
+      <span class="text-3xl">${genreMeta.icon}</span>
+      <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">${escapeHTML(video.ritmo)}</span>
+    </div>
+  `;
+}
+
+/**
+ * Genera el HTML de una tarjeta de clase para móvil con miniatura y descripción breve debajo
  */
 function createClassCardHTML(video) {
   const genreMeta = GENRE_CONFIG[video.ritmo] || {
@@ -243,17 +306,19 @@ function createClassCardHTML(video) {
   const formattedDate = formatReadableDate(video.fecha);
   const figures = (video.figuras || []).slice(0, 3);
   const extraFiguresCount = (video.figuras || []).length - figures.length;
+  const thumbnailHTML = getThumbnailHTML(video);
+  const briefDesc = video.descripcion || video.notas || 'Secuencia practicada en clase.';
 
   return `
     <article 
       data-id="${video.id}" 
-      class="card-dance bg-[#121826] border border-white/10 rounded-2xl p-4 cursor-pointer hover:border-white/20 hover:bg-[#151c2d] active:scale-[0.99] transition-all relative overflow-hidden"
+      class="card-dance bg-[#121826] border border-white/10 rounded-2xl p-3 sm:p-4 cursor-pointer hover:border-white/20 hover:bg-[#151c2d] active:scale-[0.99] transition-all relative overflow-hidden group shadow-lg shadow-black/20"
     >
       <!-- Indicador lateral sutil de color según ritmo -->
       <div class="absolute left-0 top-0 bottom-0 w-1" style="background-color: ${genreMeta.colorHex}"></div>
 
-      <!-- Cabecera de la tarjeta: Ritmo, Estudio y Fecha -->
-      <div class="flex items-start justify-between gap-2 mb-2">
+      <!-- Cabecera de la tarjeta: Ritmo, Estudio, Fecha y Estado -->
+      <div class="flex items-center justify-between gap-2 mb-2.5">
         <div class="flex items-center gap-1.5 flex-wrap">
           <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${genreMeta.badgeClass} flex items-center gap-1">
             <span>${genreMeta.icon}</span>
@@ -266,30 +331,57 @@ function createClassCardHTML(video) {
               <span>${escapeHTML(video.estudio)}</span>
             </span>
           ` : ''}
+        </div>
 
-          <span class="text-xs text-slate-400 flex items-center gap-1 ml-0.5">
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-slate-400 flex items-center gap-1">
             <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-500"></i>
             ${formattedDate}
           </span>
-        </div>
 
-        <!-- Estado: Dominada o Pendiente -->
-        <div>
+          <!-- Estado: Dominada o Pendiente -->
           ${isMastered 
-            ? `<span class="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-                <i data-lucide="check" class="w-3 h-3"></i> Dominada
+            ? `<span class="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20" title="Dominada">
+                <i data-lucide="check" class="w-3 h-3"></i>
                </span>`
-            : `<span class="inline-flex items-center gap-1 text-[10px] font-medium text-amber-400/80 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
-                <i data-lucide="clock" class="w-3 h-3"></i> Repasar
+            : `<span class="inline-flex items-center gap-1 text-[10px] font-medium text-amber-400/80 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20" title="Por repasar">
+                <i data-lucide="clock" class="w-3 h-3"></i>
                </span>`
           }
         </div>
       </div>
 
-      <!-- Título de la clase/combinación -->
-      <h3 class="text-sm sm:text-base font-bold text-white mb-2 leading-snug">
+      <!-- MINIATURA DEL VIDEO -->
+      <div class="video-thumbnail-box relative w-full aspect-video rounded-xl overflow-hidden bg-black/80 border border-white/5 shadow-inner mb-3 group-hover:border-white/20 transition-all">
+        ${thumbnailHTML}
+        
+        <!-- Sombreado inferior de contraste -->
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none"></div>
+
+        <!-- Botón flotante Play central -->
+        <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+          <div class="w-11 h-11 rounded-full bg-black/60 backdrop-blur-md border border-white/25 flex items-center justify-center text-white shadow-xl group-hover:scale-110 group-hover:bg-rose-500/90 group-hover:border-rose-400 transition-all duration-200">
+            <i data-lucide="play" class="w-5 h-5 fill-current ml-0.5"></i>
+          </div>
+        </div>
+
+        <!-- Nivel en la esquina inferior izquierda -->
+        <div class="absolute bottom-2 left-2.5 pointer-events-none flex items-center gap-1.5">
+          <span class="px-2 py-0.5 rounded-md bg-black/75 backdrop-blur-sm text-[10px] font-semibold text-slate-200 border border-white/10">
+            ${video.nivel || 'Intermedio'}
+          </span>
+        </div>
+      </div>
+
+      <!-- TÍTULO DE LA COMBINACIÓN -->
+      <h3 class="text-sm sm:text-base font-bold text-white mb-1.5 leading-snug group-hover:text-rose-300 transition-colors">
         ${escapeHTML(video.titulo)}
       </h3>
+
+      <!-- DESCRIPCIÓN BREVE DEBAJO DE LA MINIATURA -->
+      <p class="text-xs text-slate-300/90 leading-relaxed line-clamp-2 mb-2.5 font-normal">
+        ${escapeHTML(briefDesc)}
+      </p>
 
       <!-- Figuras / Pasos (Pills) -->
       ${figures.length > 0 ? `
@@ -312,9 +404,9 @@ function createClassCardHTML(video) {
           <span class="truncate">Prof. ${video.profesor ? escapeHTML(video.profesor) : 'Instructor'}</span>
         </div>
 
-        <div class="flex items-center gap-1 text-rose-400 font-semibold text-xs flex-shrink-0 group">
-          <span>Practicar</span>
-          <i data-lucide="play-circle" class="w-4 h-4 text-rose-400"></i>
+        <div class="flex items-center gap-1 text-rose-400 font-semibold text-xs flex-shrink-0 group-hover:translate-x-0.5 transition-transform">
+          <span>Ver clase</span>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-rose-400"></i>
         </div>
       </div>
     </article>
@@ -351,6 +443,17 @@ function openPlayer(video) {
   titleEl.textContent = video.titulo;
   dateEl.textContent = formatReadableDate(video.fecha);
   teacherEl.textContent = `Prof. ${video.profesor || 'Instructor'} • Nivel ${video.nivel || 'Intermedio'}`;
+
+  // Descripción breve en el reproductor
+  const descEl = document.getElementById('player-description');
+  if (descEl) {
+    if (video.descripcion) {
+      descEl.textContent = video.descripcion;
+      descEl.classList.remove('hidden');
+    } else {
+      descEl.classList.add('hidden');
+    }
+  }
 
   // Pasos y figuras
   if (video.figuras && video.figuras.length > 0) {
@@ -596,6 +699,7 @@ function handleAddClassSubmit(e) {
   const profesor = document.getElementById('form-teacher').value.trim();
   const nivel = document.getElementById('form-level').value;
   const titulo = document.getElementById('form-title').value.trim();
+  const descripcion = document.getElementById('form-desc') ? document.getElementById('form-desc').value.trim() : '';
   const rawUrl = document.getElementById('form-url').value.trim();
   const stepsInput = document.getElementById('form-steps').value.trim();
   const notas = document.getElementById('form-notes').value.trim();
@@ -613,6 +717,7 @@ function handleAddClassSubmit(e) {
     profesor: profesor || 'Instructor',
     ritmo,
     titulo,
+    descripcion,
     nivel,
     figuras,
     notas,

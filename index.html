@@ -230,6 +230,9 @@
           </div>
         </div>
 
+        <!-- Descripción breve en el reproductor -->
+        <p id="player-description" class="text-xs text-slate-300/90 leading-relaxed italic bg-white/5 p-2.5 rounded-lg border-l-2 border-rose-500"></p>
+
         <!-- Figuras vistas -->
         <div class="space-y-1.5">
           <h4 class="font-semibold text-slate-300 uppercase tracking-wider text-[10px]">Figuras y Pasos de la secuencia:</h4>
@@ -324,6 +327,12 @@
         <div>
           <label class="block mb-1 text-[11px] font-semibold text-slate-400">Título / Nombre de la combinación</label>
           <input type="text" id="form-title" placeholder="Ej: Enchufla doble con Dile que no" required class="w-full bg-[#0a0d14] border border-white/10 rounded-lg px-3 py-2 text-white placeholder-slate-600 focus:outline-none focus:border-rose-500">
+        </div>
+
+        <!-- Descripción breve -->
+        <div>
+          <label class="block mb-1 text-[11px] font-semibold text-slate-400">Descripción breve (visible bajo la miniatura)</label>
+          <input type="text" id="form-desc" placeholder="Ej: Secuencia dinámica de giros con dile que no..." class="w-full bg-[#0a0d14] border border-white/10 rounded-lg px-3 py-2 text-white placeholder-slate-600 focus:outline-none focus:border-rose-500">
         </div>
 
         <!-- URL del video (Google Drive, OneDrive o YouTube) -->
