@@ -61,6 +61,7 @@ const state = {
   searchQuery: '',
   sortOrder: 'desc', // 'desc' o 'asc'
   currentVideo: null,
+  deletingId: null,
   isMirrored: false,
   isVertical: false,
   playbackSpeed: 1.0,
@@ -224,7 +225,7 @@ function renderClasses() {
     window.lucide.createIcons();
   }
 
-  // Evento de clic en tarjetas y botones de editar
+  // Evento de clic en tarjetas y botones de editar/borrar
   container.querySelectorAll('.card-dance').forEach(card => {
     card.addEventListener('click', () => {
       const videoId = card.getAttribute('data-id');
@@ -239,6 +240,15 @@ function renderClasses() {
         const videoId = editBtn.getAttribute('data-id');
         const item = state.videos.find(v => v.id === videoId);
         if (item) openEditModal(item);
+      });
+    }
+
+    const deleteBtn = card.querySelector('.btn-card-delete');
+    if (deleteBtn) {
+      deleteBtn.addEventListener('click', (e) => {
+        e.stopPropagation(); // Evitar abrir el reproductor
+        const videoId = deleteBtn.getAttribute('data-id');
+        promptDeleteClass(videoId);
       });
     }
   });
@@ -358,6 +368,11 @@ function createClassCardHTML(video) {
           <!-- Botón editar directo en la tarjeta -->
           <button class="btn-card-edit p-1 rounded-md text-slate-400 hover:text-amber-300 hover:bg-white/10 transition-colors" data-id="${video.id}" title="Editar información de la clase">
             <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+          </button>
+
+          <!-- Botón borrar directo en la tarjeta -->
+          <button class="btn-card-delete p-1 rounded-md text-slate-400 hover:text-rose-400 hover:bg-rose-500/15 transition-colors" data-id="${video.id}" title="Eliminar clase">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
           </button>
 
           <!-- Estado: Dominada o Pendiente -->
@@ -804,34 +819,71 @@ function handleAddClassSubmit(e) {
   renderClasses();
 }
 
-function handleDeleteClass() {
-  const editId = document.getElementById('form-edit-id').value.trim();
-  if (!editId) return;
-
-  const video = state.videos.find(v => v.id === editId);
+/**
+ * Abre el diálogo de confirmación para eliminar una clase
+ */
+function promptDeleteClass(videoId) {
+  if (!videoId) return;
+  state.deletingId = videoId;
+  const video = state.videos.find(v => v.id === videoId);
   const title = video ? `"${video.titulo}"` : 'esta clase';
 
-  if (!confirm(`¿Estás seguro de que deseas eliminar ${title} de tu videoteca?`)) {
-    return;
+  const msgEl = document.getElementById('delete-modal-msg');
+  if (msgEl) {
+    msgEl.innerHTML = `¿Seguro que deseas eliminar <strong>${escapeHTML(title)}</strong> de tu videoteca? Esta acción removerá la clase de tu catálogo.`;
   }
 
-  state.videos = state.videos.filter(v => v.id !== editId);
-  state.customVideos = state.customVideos.filter(v => v.id !== editId);
+  const deleteModal = document.getElementById('delete-modal');
+  if (deleteModal) {
+    deleteModal.classList.remove('hidden');
+    document.body.classList.add('overflow-hidden');
+  }
+  if (window.lucide) window.lucide.createIcons();
+}
+
+/**
+ * Cierra el modal de confirmación de eliminación
+ */
+function closeDeleteModal() {
+  const deleteModal = document.getElementById('delete-modal');
+  if (deleteModal) {
+    deleteModal.classList.add('hidden');
+    document.body.classList.remove('overflow-hidden');
+  }
+  state.deletingId = null;
+}
+
+/**
+ * Ejecuta la eliminación confirmada de la clase
+ */
+function confirmDeleteClass() {
+  const id = state.deletingId;
+  if (!id) return;
+
+  // 1. Eliminar de la lista en memoria
+  state.videos = state.videos.filter(v => v.id !== id);
+
+  // 2. Eliminar de LocalStorage (customVideos)
+  state.customVideos = state.customVideos.filter(v => v.id !== id);
   localStorage.setItem('dance_custom_videos', JSON.stringify(state.customVideos));
 
-  // Registrar en lista de eliminados
+  // 3. Registrar en lista de eliminados para que no reaparezca de data/videos.json
   const deletedIds = JSON.parse(localStorage.getItem('dance_deleted_ids') || '[]');
-  if (!deletedIds.includes(editId)) {
-    deletedIds.push(editId);
+  if (!deletedIds.includes(id)) {
+    deletedIds.push(id);
     localStorage.setItem('dance_deleted_ids', JSON.stringify(deletedIds));
   }
 
-  // Si estaba abierto en el reproductor, cerrarlo
-  if (state.currentVideo && state.currentVideo.id === editId) {
+  // 4. Si el reproductor estaba abierto con este video, cerrarlo
+  if (state.currentVideo && state.currentVideo.id === id) {
     closePlayer();
   }
 
+  // 5. Cerrar modal de edición si estaba abierto
   closeAddModal();
+  closeDeleteModal();
+
+  // 6. Actualizar contadores y tarjetas
   updateStats();
   renderClasses();
 }
@@ -1109,6 +1161,16 @@ function setupEventListeners() {
     });
   }
 
+  // Botón Eliminar dentro del reproductor
+  const btnDeletePlayer = document.getElementById('btn-delete-player');
+  if (btnDeletePlayer) {
+    btnDeletePlayer.addEventListener('click', () => {
+      if (state.currentVideo) {
+        promptDeleteClass(state.currentVideo.id);
+      }
+    });
+  }
+
   // Botones de velocidad de reproducción
   document.querySelectorAll('.speed-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -1125,7 +1187,12 @@ function setupEventListeners() {
   // 7. Controles de formulario Agregar / Editar Clase
   document.getElementById('btn-open-add').addEventListener('click', openAddModal);
   document.getElementById('btn-close-add').addEventListener('click', closeAddModal);
-  document.getElementById('btn-delete-class').addEventListener('click', handleDeleteClass);
+  document.getElementById('btn-delete-class').addEventListener('click', () => {
+    const editId = document.getElementById('form-edit-id').value.trim();
+    if (editId) {
+      promptDeleteClass(editId);
+    }
+  });
   document.getElementById('form-studio').addEventListener('change', () => syncStudioFormDefaults());
 
   // Selector de profesor y campo personalizado
@@ -1150,7 +1217,25 @@ function setupEventListeners() {
   });
   document.getElementById('add-class-form').addEventListener('submit', handleAddClassSubmit);
 
-  // 8. Modal de exportar JSON
+  // 8. Controles de confirmación para eliminar
+  const btnCancelDelete = document.getElementById('btn-cancel-delete');
+  if (btnCancelDelete) {
+    btnCancelDelete.addEventListener('click', closeDeleteModal);
+  }
+
+  const btnConfirmDelete = document.getElementById('btn-confirm-delete');
+  if (btnConfirmDelete) {
+    btnConfirmDelete.addEventListener('click', confirmDeleteClass);
+  }
+
+  const deleteModal = document.getElementById('delete-modal');
+  if (deleteModal) {
+    deleteModal.addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) closeDeleteModal();
+    });
+  }
+
+  // 9. Modal de exportar JSON
   document.getElementById('btn-export-json').addEventListener('click', openExportModal);
   document.getElementById('btn-close-export').addEventListener('click', closeExportModal);
   document.getElementById('btn-copy-json').addEventListener('click', copyExportJson);
