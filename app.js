@@ -75,7 +75,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 
 /**
- * Carga los vídeos desde data/videos.json combinados con los añadidos localmente
+ * Carga los vídeos desde data/videos.json combinados con los añadidos o editados localmente
  */
 async function loadVideos() {
   try {
@@ -85,15 +85,18 @@ async function loadVideos() {
     }
     const baseVideos = await response.json();
     
-    // Combinar con los guardados en LocalStorage (evitando duplicados por id)
-    const combined = [...baseVideos];
+    // Mapear los videos base
+    const videoMap = new Map();
+    baseVideos.forEach(v => videoMap.set(v.id, v));
+
+    // Aplicar las modificaciones o nuevos agregados en LocalStorage (sobrescriben por ID)
     state.customVideos.forEach(custom => {
-      if (!combined.some(v => v.id === custom.id)) {
-        combined.push(custom);
-      }
+      videoMap.set(custom.id, custom);
     });
 
-    state.videos = combined;
+    // Excluir videos eliminados
+    const deletedIds = new Set(JSON.parse(localStorage.getItem('dance_deleted_ids') || '[]'));
+    state.videos = Array.from(videoMap.values()).filter(v => !deletedIds.has(v.id));
   } catch (error) {
     console.warn('No se pudo cargar data/videos.json, usando videos predefinidos:', error);
     state.videos = state.customVideos.length > 0 ? state.customVideos : getFallbackVideos();
@@ -218,13 +221,23 @@ function renderClasses() {
     window.lucide.createIcons();
   }
 
-  // Evento de clic en tarjetas
+  // Evento de clic en tarjetas y botones de editar
   container.querySelectorAll('.card-dance').forEach(card => {
     card.addEventListener('click', () => {
       const videoId = card.getAttribute('data-id');
       const item = state.videos.find(v => v.id === videoId);
       if (item) openPlayer(item);
     });
+
+    const editBtn = card.querySelector('.btn-card-edit');
+    if (editBtn) {
+      editBtn.addEventListener('click', (e) => {
+        e.stopPropagation(); // Evitar abrir el reproductor
+        const videoId = editBtn.getAttribute('data-id');
+        const item = state.videos.find(v => v.id === videoId);
+        if (item) openEditModal(item);
+      });
+    }
   });
 }
 
@@ -333,11 +346,16 @@ function createClassCardHTML(video) {
           ` : ''}
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5">
           <span class="text-xs text-slate-400 flex items-center gap-1">
             <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-500"></i>
             ${formattedDate}
           </span>
+
+          <!-- Botón editar directo en la tarjeta -->
+          <button class="btn-card-edit p-1 rounded-md text-slate-400 hover:text-amber-300 hover:bg-white/10 transition-colors" data-id="${video.id}" title="Editar información de la clase">
+            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+          </button>
 
           <!-- Estado: Dominada o Pendiente -->
           ${isMastered 
@@ -693,6 +711,7 @@ function updateMasteredButtonState(id) {
 function handleAddClassSubmit(e) {
   e.preventDefault();
 
+  const editId = document.getElementById('form-edit-id').value.trim();
   const estudio = document.getElementById('form-studio').value;
   const fecha = document.getElementById('form-date').value;
   const ritmo = document.getElementById('form-genre').value;
@@ -708,37 +727,100 @@ function handleAddClassSubmit(e) {
     ? stepsInput.split(',').map(s => s.trim()).filter(Boolean)
     : [];
 
-  const id = `${fecha}-${ritmo.toLowerCase().replace(/\s+/g, '-')}-${Date.now().toString().slice(-4)}`;
+  if (editId) {
+    // MODO EDICIÓN: Actualizar clase existente
+    const index = state.videos.findIndex(v => v.id === editId);
+    if (index !== -1) {
+      const updated = {
+        ...state.videos[index],
+        fecha,
+        estudio: estudio === 'Otro' ? '' : estudio,
+        profesor: profesor || 'Instructor',
+        ritmo,
+        titulo,
+        descripcion,
+        nivel,
+        figuras,
+        notas,
+        videoUrl: rawUrl,
+        tipoVideo: detectVideoType(rawUrl)
+      };
+      state.videos[index] = updated;
 
-  const newClass = {
-    id,
-    fecha,
-    estudio: estudio === 'Otro' ? '' : estudio,
-    profesor: profesor || 'Instructor',
-    ritmo,
-    titulo,
-    descripcion,
-    nivel,
-    figuras,
-    notas,
-    videoUrl: rawUrl,
-    tipoVideo: detectVideoType(rawUrl)
-  };
+      // Actualizar en LocalStorage
+      const customIdx = state.customVideos.findIndex(v => v.id === editId);
+      if (customIdx !== -1) {
+        state.customVideos[customIdx] = updated;
+      } else {
+        state.customVideos.push(updated);
+      }
+      localStorage.setItem('dance_custom_videos', JSON.stringify(state.customVideos));
 
-  // Guardar en memoria y en LocalStorage
-  state.videos.unshift(newClass);
-  state.customVideos.unshift(newClass);
-  localStorage.setItem('dance_custom_videos', JSON.stringify(state.customVideos));
+      // Si el reproductor estaba abierto con esta clase, refrescarlo
+      if (state.currentVideo && state.currentVideo.id === editId) {
+        openPlayer(updated);
+      }
+    }
+  } else {
+    // MODO CREACIÓN: Registrar nueva clase
+    const id = `${fecha}-${ritmo.toLowerCase().replace(/\s+/g, '-')}-${Date.now().toString().slice(-4)}`;
+    const newClass = {
+      id,
+      fecha,
+      estudio: estudio === 'Otro' ? '' : estudio,
+      profesor: profesor || 'Instructor',
+      ritmo,
+      titulo,
+      descripcion,
+      nivel,
+      figuras,
+      notas,
+      videoUrl: rawUrl,
+      tipoVideo: detectVideoType(rawUrl)
+    };
+
+    state.videos.unshift(newClass);
+    state.customVideos.unshift(newClass);
+    localStorage.setItem('dance_custom_videos', JSON.stringify(state.customVideos));
+    openPlayer(newClass);
+  }
 
   // Reset y cerrar modal
-  e.target.reset();
-  setDefaultFormDate();
   closeAddModal();
   updateStats();
   renderClasses();
+}
 
-  // Abrir directamente la clase recién guardada
-  openPlayer(newClass);
+function handleDeleteClass() {
+  const editId = document.getElementById('form-edit-id').value.trim();
+  if (!editId) return;
+
+  const video = state.videos.find(v => v.id === editId);
+  const title = video ? `"${video.titulo}"` : 'esta clase';
+
+  if (!confirm(`¿Estás seguro de que deseas eliminar ${title} de tu videoteca?`)) {
+    return;
+  }
+
+  state.videos = state.videos.filter(v => v.id !== editId);
+  state.customVideos = state.customVideos.filter(v => v.id !== editId);
+  localStorage.setItem('dance_custom_videos', JSON.stringify(state.customVideos));
+
+  // Registrar en lista de eliminados
+  const deletedIds = JSON.parse(localStorage.getItem('dance_deleted_ids') || '[]');
+  if (!deletedIds.includes(editId)) {
+    deletedIds.push(editId);
+    localStorage.setItem('dance_deleted_ids', JSON.stringify(deletedIds));
+  }
+
+  // Si estaba abierto en el reproductor, cerrarlo
+  if (state.currentVideo && state.currentVideo.id === editId) {
+    closePlayer();
+  }
+
+  closeAddModal();
+  updateStats();
+  renderClasses();
 }
 
 function detectVideoType(url) {
@@ -749,9 +831,53 @@ function detectVideoType(url) {
 }
 
 function openAddModal() {
+  document.getElementById('form-edit-id').value = '';
+  document.getElementById('add-class-form').reset();
+  
+  const titleEl = document.getElementById('modal-form-title');
+  if (titleEl) titleEl.textContent = 'Registrar Nueva Clase';
+
+  const deleteBtn = document.getElementById('btn-delete-class');
+  if (deleteBtn) deleteBtn.classList.add('hidden');
+
+  const submitBtn = document.getElementById('btn-submit-form');
+  if (submitBtn) submitBtn.textContent = 'Guardar en mi catálogo';
+
+  setDefaultFormDate();
+  syncStudioFormDefaults();
+
   document.getElementById('add-modal').classList.remove('hidden');
   document.body.classList.add('overflow-hidden');
-  syncStudioFormDefaults();
+  if (window.lucide) window.lucide.createIcons();
+}
+
+function openEditModal(video) {
+  if (!video) return;
+
+  document.getElementById('form-edit-id').value = video.id;
+  document.getElementById('form-studio').value = video.estudio || 'Otro';
+  document.getElementById('form-date').value = video.fecha || '';
+  document.getElementById('form-genre').value = video.ritmo || 'Bachata';
+  document.getElementById('form-teacher').value = video.profesor || '';
+  document.getElementById('form-level').value = video.nivel || 'Intermedio';
+  document.getElementById('form-title').value = video.titulo || '';
+  document.getElementById('form-desc').value = video.descripcion || '';
+  document.getElementById('form-url').value = video.videoUrl || '';
+  document.getElementById('form-steps').value = (video.figuras || []).join(', ');
+  document.getElementById('form-notes').value = video.notas || '';
+
+  const titleEl = document.getElementById('modal-form-title');
+  if (titleEl) titleEl.textContent = 'Editar Información de la Clase';
+
+  const deleteBtn = document.getElementById('btn-delete-class');
+  if (deleteBtn) deleteBtn.classList.remove('hidden');
+
+  const submitBtn = document.getElementById('btn-submit-form');
+  if (submitBtn) submitBtn.textContent = 'Guardar Cambios';
+
+  document.getElementById('add-modal').classList.remove('hidden');
+  document.body.classList.add('overflow-hidden');
+  if (window.lucide) window.lucide.createIcons();
 }
 
 function closeAddModal() {
@@ -920,6 +1046,16 @@ function setupEventListeners() {
   document.getElementById('btn-toggle-aspect').addEventListener('click', toggleAspectRatio);
   document.getElementById('btn-toggle-mastered').addEventListener('click', toggleMasteredCurrent);
 
+  // Botón Editar dentro del reproductor
+  const btnEditPlayer = document.getElementById('btn-edit-player');
+  if (btnEditPlayer) {
+    btnEditPlayer.addEventListener('click', () => {
+      if (state.currentVideo) {
+        openEditModal(state.currentVideo);
+      }
+    });
+  }
+
   // Botones de velocidad de reproducción
   document.querySelectorAll('.speed-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -933,9 +1069,10 @@ function setupEventListeners() {
     if (e.target === e.currentTarget) closePlayer();
   });
 
-  // 7. Controles de formulario Agregar Clase
+  // 7. Controles de formulario Agregar / Editar Clase
   document.getElementById('btn-open-add').addEventListener('click', openAddModal);
   document.getElementById('btn-close-add').addEventListener('click', closeAddModal);
+  document.getElementById('btn-delete-class').addEventListener('click', handleDeleteClass);
   document.getElementById('form-studio').addEventListener('change', syncStudioFormDefaults);
   document.getElementById('add-modal').addEventListener('click', (e) => {
     if (e.target === e.currentTarget) closeAddModal();

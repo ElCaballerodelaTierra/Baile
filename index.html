@@ -162,9 +162,15 @@
           <span id="player-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider">Ritmo</span>
           <h2 id="player-title" class="text-sm font-bold text-white truncate">Título de la combinación</h2>
         </div>
-        <button id="btn-close-player" class="p-1.5 rounded-lg bg-white/5 text-slate-400 hover:text-white hover:bg-white/10 transition-all flex-shrink-0">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
+        <div class="flex items-center gap-1.5 flex-shrink-0">
+          <button id="btn-edit-player" title="Editar clase" class="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white transition-all flex items-center gap-1.5 text-xs">
+            <i data-lucide="pencil" class="w-3.5 h-3.5 text-amber-400"></i>
+            <span class="text-[11px] font-medium hidden sm:inline">Editar</span>
+          </button>
+          <button id="btn-close-player" class="p-1.5 rounded-lg bg-white/5 text-slate-400 hover:text-white hover:bg-white/10 transition-all">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
       </div>
 
       <!-- Contenedor del Video -->
@@ -254,8 +260,8 @@
       
       <div class="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-[#0d121d]">
         <div class="flex items-center gap-2">
-          <i data-lucide="plus-circle" class="w-4 h-4 text-rose-500"></i>
-          <h2 class="text-sm font-bold text-white">Registrar Nueva Clase</h2>
+          <i id="modal-form-icon" data-lucide="plus-circle" class="w-4 h-4 text-rose-500"></i>
+          <h2 id="modal-form-title" class="text-sm font-bold text-white">Registrar Nueva Clase</h2>
         </div>
         <button id="btn-close-add" class="p-1 rounded-lg text-slate-400 hover:text-white">
           <i data-lucide="x" class="w-4 h-4"></i>
@@ -263,6 +269,8 @@
       </div>
 
       <form id="add-class-form" class="p-4 overflow-y-auto space-y-3.5 text-xs text-slate-300">
+        <!-- Campo oculto para identificar edición -->
+        <input type="hidden" id="form-edit-id" value="">
         
         <!-- Estudio de Baile -->
         <div>
@@ -345,7 +353,11 @@
 
         <!-- Botones de Acción -->
         <div class="pt-2 flex items-center gap-2">
-          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-orange-500 text-white font-semibold hover:opacity-95 active:scale-95 transition-all text-xs shadow-md">
+          <button type="button" id="btn-delete-class" class="hidden px-3.5 py-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 active:scale-95 transition-all text-xs font-semibold flex items-center gap-1.5">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            <span>Eliminar</span>
+          </button>
+          <button type="submit" id="btn-submit-form" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-orange-500 text-white font-semibold hover:opacity-95 active:scale-95 transition-all text-xs shadow-md">
             Guardar en mi catálogo
           </button>
         </div>
