@@ -1,0 +1,62 @@
+[
+  {
+    "id": "2026-11-20-salsa-cubana",
+    "fecha": "2026-11-20",
+    "ritmo": "Salsa Cubana",
+    "titulo": "Enchufla con Dile que no y Sombrero",
+    "nivel": "Intermedio",
+    "profesor": "Profe Carlos",
+    "figuras": ["Paso Básico Cubano", "Enchufla Doble", "Dile que no", "Sombrero con mano cambiada"],
+    "notas": "Marcar bien el tiempo 1 con el pie izquierdo. En el Sombrero no bajar el codo antes de tiempo para no incomodar a la pareja.",
+    "videoUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    "tipoVideo": "youtube"
+  },
+  {
+    "id": "2026-11-18-bachata",
+    "fecha": "2026-11-18",
+    "ritmo": "Bachata",
+    "titulo": "Onda corporal y preparación a giro doble",
+    "nivel": "Intermedio",
+    "profesor": "Laura y Marco",
+    "figuras": ["Paso Básico Tradicional", "Onda de Pecho a Cadera", "Giro con cambio de mano", "Corte en tiempo 4"],
+    "notas": "La disociación del pecho debe iniciar en el tiempo 1 y culminar en el tap del 4. Suavizar la presión en los dedos de la mano derecha.",
+    "videoUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    "tipoVideo": "youtube"
+  },
+  {
+    "id": "2026-11-14-cumbia",
+    "fecha": "2026-11-14",
+    "ritmo": "Cumbia",
+    "titulo": "Vueltas continuas y cruces laterales",
+    "nivel": "Básico - Intermedio",
+    "profesor": "Profe René",
+    "figuras": ["Paso Cumbia Atrás", "Paseo Lateral", "Giro de la mujer por debajo del brazo", "Cruce por la espalda"],
+    "notas": "Mantener el rebote constante de cumbia con flexión de rodillas. No apresurar el regreso tras el giro.",
+    "videoUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    "tipoVideo": "youtube"
+  },
+  {
+    "id": "2026-11-10-salsa-lineal",
+    "fecha": "2026-11-10",
+    "ritmo": "Salsa Lineal",
+    "titulo": "Cross Body Lead con Giro Interior (Inside Turn)",
+    "nivel": "Intermedio",
+    "profesor": "Estudio On1",
+    "figuras": ["Cross Body Lead básico", "Open Break", "Inside Turn en tiempo 5", "Cierre en posición cerrada"],
+    "notas": "Paso 1 adelante con izquierda. Abrir el carril con el pie derecho en el 2. En el 5 elevar la mano izquierda con firmeza pero sin rigidez.",
+    "videoUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    "tipoVideo": "youtube"
+  },
+  {
+    "id": "2026-11-05-salsa-cubana",
+    "fecha": "2026-11-05",
+    "ritmo": "Salsa Cubana",
+    "titulo": "Setenta con desenredo por detrás",
+    "nivel": "Intermedio - Avanzado",
+    "profesor": "Profe Carlos",
+    "figuras": ["Vacilala", "Setenta básico", "Paseo de espaldas", "Dile que sí"],
+    "notas": "Cuidar la distancia corporal al hacer el gancho con los brazos detrás de la espalda. Terminar con buen marco.",
+    "videoUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    "tipoVideo": "youtube"
+  }
+]
