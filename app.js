@@ -548,8 +548,8 @@ function embedVideo(rawUrl, container) {
 
   const url = rawUrl.trim();
 
-  // 1. Video Local o directo MP4 / WebM / MOV
-  if (url.match(/\.(mp4|webm|mov)(\?.*)?$/i) || url.startsWith('videos/')) {
+  // 1. Video Local, blob URL o directo MP4 / WebM / MOV
+  if (url.startsWith('blob:') || url.match(/\.(mp4|webm|mov)(\?.*)?$/i) || url.startsWith('videos/')) {
     container.innerHTML = `
       <video 
         id="native-dance-video"
@@ -889,15 +889,26 @@ function confirmDeleteClass() {
 }
 
 function detectVideoType(url) {
+  if (url.startsWith('blob:')) return 'direct';
   if (url.includes('youtube.com') || url.includes('youtu.be')) return 'youtube';
   if (url.includes('drive.google.com')) return 'gdrive';
   if (url.includes('onedrive') || url.includes('1drv.ms') || url.includes('sharepoint')) return 'onedrive';
   return 'direct';
 }
 
+function resetFilePickerUI() {
+  const fileInput = document.getElementById('form-video-file');
+  if (fileInput) fileInput.value = '';
+  const fileNameEl = document.getElementById('form-local-file-name');
+  if (fileNameEl) { fileNameEl.textContent = ''; fileNameEl.classList.add('hidden'); }
+  const hintEl = document.getElementById('form-url-hint');
+  if (hintEl) hintEl.classList.remove('hidden');
+}
+
 function openAddModal() {
   document.getElementById('form-edit-id').value = '';
   document.getElementById('add-class-form').reset();
+  resetFilePickerUI();
   
   const titleEl = document.getElementById('modal-form-title');
   if (titleEl) titleEl.textContent = 'Registrar Nueva Clase';
@@ -918,6 +929,7 @@ function openAddModal() {
 
 function openEditModal(video) {
   if (!video) return;
+  resetFilePickerUI();
 
   document.getElementById('form-edit-id').value = video.id;
   document.getElementById('form-studio').value = video.estudio || 'Otro';
@@ -1064,6 +1076,30 @@ function updateStats() {
 }
 
 function setupEventListeners() {
+  // 0. File picker para seleccionar video desde el celular
+  const videoFileInput = document.getElementById('form-video-file');
+  if (videoFileInput) {
+    videoFileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      // Crear URL temporal de blob para reproducción en esta sesión
+      const blobUrl = URL.createObjectURL(file);
+      const urlField = document.getElementById('form-url');
+      if (urlField) urlField.value = blobUrl;
+
+      // Mostrar nombre del archivo elegido
+      const fileNameEl = document.getElementById('form-local-file-name');
+      if (fileNameEl) {
+        fileNameEl.textContent = `📱 Archivo seleccionado: ${file.name}`;
+        fileNameEl.classList.remove('hidden');
+      }
+      // Ocultar hint original
+      const hintEl = document.getElementById('form-url-hint');
+      if (hintEl) hintEl.classList.add('hidden');
+    });
+  }
+
   // 1. Selector de Estudio de Baile (Pills)
   const studioHint = document.getElementById('active-studio-hint');
   document.querySelectorAll('.filter-studio-btn').forEach(btn => {
