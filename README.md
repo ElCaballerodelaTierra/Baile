@@ -1,4 +1,4 @@
-# 💃 CoreoBaile - Catálogo y Práctica de Coreografías
+# 💃 Videoteca de baile - Catálogo y Práctica de Coreografías
 
 Una aplicación web móvil, moderna y elegante diseñada para catalogar y practicar secuencias de baile de **Bachata**, **Cumbia**, **Salsa Cubana** y **Salsa Lineal**.
 

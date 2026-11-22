@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>CoreoBaile | Catálogo y Práctica de Coreografías</title>
+  <title>Videoteca de baile | Catálogo de Coreografías</title>
   <meta name="description" content="Catálogo y reproductor para practicar coreografías de Bachata, Cumbia, Salsa Cubana y Salsa Lineal en tus academias favoritas.">
   <meta name="theme-color" content="#0a0d14">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -40,22 +40,20 @@
   <header class="sticky top-0 z-30 glass-panel border-b border-white/10 px-4 py-3 sm:px-6">
     <div class="max-w-2xl mx-auto flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-rose-500 via-purple-500 to-amber-500 flex items-center justify-center shadow-lg shadow-rose-500/20">
-          <i data-lucide="music-2" class="w-5 h-5 text-white"></i>
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-rose-500 via-purple-500 to-amber-500 flex items-center justify-center shadow-lg shadow-rose-500/20 text-lg leading-none select-none">
+          💃
         </div>
         <div>
-          <h1 class="text-base font-bold tracking-tight text-white flex items-center gap-1.5">
-            CoreoBaile
-            <span class="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-white/10 text-slate-300">Práctica</span>
+          <h1 class="text-base font-bold tracking-tight text-white">
+            Videoteca de baile
           </h1>
           <p id="stats-counter" class="text-xs text-slate-400">Cargando clases...</p>
         </div>
       </div>
       
-      <!-- Botón Agregar Clase -->
-      <button id="btn-open-add" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-rose-500 to-orange-500 text-white text-xs font-semibold hover:opacity-95 active:scale-95 transition-all shadow-md shadow-rose-500/20">
-        <i data-lucide="plus" class="w-4 h-4"></i>
-        <span>Nueva Clase</span>
+      <!-- Botón Agregar Clase (solo signo +) -->
+      <button id="btn-open-add" aria-label="Agregar nueva clase" title="Registrar nueva clase" class="w-9 h-9 flex items-center justify-center rounded-xl bg-gradient-to-r from-rose-500 to-orange-500 text-white hover:opacity-95 active:scale-95 transition-all shadow-md shadow-rose-500/20">
+        <i data-lucide="plus" class="w-5 h-5"></i>
       </button>
     </div>
   </header>
