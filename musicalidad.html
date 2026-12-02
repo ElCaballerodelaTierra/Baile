@@ -1,0 +1,2511 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0a09" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Musicalidad de Salsa — Visualizador de Ritmo y Frecuencias</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Instrument Serif', 'Georgia', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0b0a09',
+            charcoal: '#141210',
+            surface: '#1b1815',
+            amberGold: '#eab308',
+            warmAmber: '#f59e0b',
+            cream: '#f5f0e6',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      background-color: #0b0a09;
+      color: #f5f0e6;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    button, label, input, canvas, [data-inst-row] {
+      touch-action: manipulation;
+    }
+    .editorial-title {
+      font-family: 'Instrument Serif', Georgia, serif;
+      letter-spacing: -0.02em;
+    }
+    /* Custom subtle range input */
+    input[type="range"].gold-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(245, 240, 230, 0.14);
+      height: 6px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"].gold-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #f59e0b;
+      border: 2px solid #0b0a09;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.55);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].gold-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #f59e0b;
+      border: 2px solid #0b0a09;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.55);
+    }
+    @media (pointer: coarse) {
+      input[type="range"].gold-slider {
+        height: 8px;
+      }
+      input[type="range"].gold-slider::-webkit-slider-thumb {
+        width: 22px;
+        height: 22px;
+      }
+      input[type="range"].gold-slider::-moz-range-thumb {
+        width: 22px;
+        height: 22px;
+      }
+    }
+    input[type="range"].gold-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+    .note-pill {
+      transition: transform 0.08s ease, background-color 0.08s ease, box-shadow 0.08s ease, opacity 0.15s ease;
+    }
+    .note-hit {
+      transform: scale(1.22);
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.9), 0 0 28px rgba(245, 158, 11, 0.5);
+    }
+    .playhead-line {
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.65);
+    }
+    /* Custom scrollbar for horizontal timeline on narrow screens */
+    .timeline-scroll::-webkit-scrollbar {
+      height: 6px;
+    }
+    .timeline-scroll::-webkit-scrollbar-track {
+      background: #141210;
+    }
+    .timeline-scroll::-webkit-scrollbar-thumb {
+      background: #2e2923;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-obsidian text-cream selection:bg-amber-500/30 selection:text-amber-200">
+  <!-- Contenedor principal optimizado para móvil y escritorio -->
+  <div class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-3 sm:py-7 space-y-2.5 sm:space-y-5">
+    <!-- Encabezado editorial compacto en móvil -->
+    <header class="flex flex-col lg:flex-row lg:items-end justify-between gap-2.5 sm:gap-4 border-b border-amber-500/15 pb-3 sm:pb-4">
+      <div>
+        <div class="inline-flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs font-mono uppercase tracking-[0.15em] sm:tracking-[0.22em] text-amber-400/90 mb-0.5 sm:mb-1">
+          <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          Musicalidad de Salsa · Clave 2-3
+        </div>
+        <h1 class="editorial-title text-[26px] sm:text-5xl leading-[1.06] text-cream">
+          Baila <span class="italic text-amber-400">«Coco» de Wayne Gorbea</span>
+        </h1>
+        <p class="text-[11px] sm:text-sm text-stone-400 mt-1 sm:mt-1.5 max-w-2xl leading-snug">
+          Toca cualquier instrumento para <strong class="text-amber-300 font-medium">aislar su sonido</strong>; vuelve a tocarlo para escuchar todos los instrumentos.
+        </p>
+      </div>
+    </header>
+
+    <!-- Reproductor principal (en su lugar, no flotante) -->
+    <section id="playerCard" class="relative bg-charcoal/95 border border-amber-500/25 rounded-2xl p-2.5 sm:p-4 space-y-2 sm:space-y-3 shadow-xl">
+      <div class="flex items-center justify-end gap-2">
+        <span id="loadedTrackName" class="hidden"></span>
+        <span id="separatorActiveBadge" class="hidden"></span>
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button id="clearIsolationBtn" type="button"
+            class="hidden px-2.5 sm:px-3 py-1 rounded-xl text-[11px] sm:text-xs font-semibold bg-amber-500/15 border border-amber-400/50 text-amber-200 hover:bg-amber-500/25 active:scale-95 transition cursor-pointer">
+            Todos
+          </button>
+          <span id="songTimeDisplay" class="hidden">0:00</span>
+        </div>
+      </div>
+
+      <button id="bigPlayBtn" type="button" aria-label="Iniciar o pausar la canción"
+        class="w-full flex items-center justify-center gap-3 py-4 sm:py-5 rounded-2xl bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-stone-950 font-bold text-base sm:text-lg shadow-lg shadow-amber-500/25 transition cursor-pointer">
+        <svg id="bigPlayIcon" class="w-7 h-7 fill-current shrink-0" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+        <svg id="bigPauseIcon" class="w-7 h-7 fill-current shrink-0 hidden" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" /></svg>
+        <span id="bigPlayLabel">Reproducir</span>
+      </button>
+
+      <audio id="externalAudioEl" controls playsinline preload="auto" src="canciones/Coco%20%20Wayne%20Gorbea.mp3" class="h-9 sm:h-10 w-full"></audio>
+
+      <div id="statusMessageBox" class="hidden text-xs px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-200"></div>
+    </section>
+
+    <!-- Barra compacta de estilo de baile, clave y tempo -->
+    <section class="bg-charcoal/95 border border-stone-800/90 rounded-2xl p-2.5 sm:p-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2 sm:gap-3">
+      <div class="flex items-center gap-1.5 sm:gap-2 w-full lg:w-auto">
+        <span class="text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-amber-400/90 hidden sm:inline mr-1">Baile:</span>
+        <div class="grid grid-cols-3 sm:flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
+          <button type="button" data-dance="on1"
+            class="dance-btn px-2 sm:px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer text-center bg-amber-500/20 border-amber-400 text-amber-200">
+            On1 <span class="hidden sm:inline font-mono text-[10px] font-normal opacity-80">1-2-3 · 5-6-7</span>
+          </button>
+          <button type="button" data-dance="on2"
+            class="dance-btn px-2 sm:px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer text-center bg-surface border-stone-800 text-stone-300 hover:border-stone-700">
+            On2 <span class="hidden sm:inline font-mono text-[10px] font-normal opacity-80">2-3-4 · 6-7-8</span>
+          </button>
+          <button type="button" data-dance="on6"
+            class="dance-btn px-2 sm:px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer text-center bg-surface border-stone-800 text-stone-300 hover:border-stone-700">
+            Tiempo 6 <span class="hidden sm:inline font-mono text-[10px] font-normal opacity-80">6-7-8 · 2-3-4</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="hidden" aria-hidden="true">
+        <div class="flex items-center bg-surface/90 border border-stone-800 rounded-xl p-0.5 shrink-0">
+          <button type="button" id="clave23Btn"
+            class="px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-mono font-semibold transition cursor-pointer bg-amber-500 text-stone-950">
+            Clave 2-3
+          </button>
+          <button type="button" id="clave32Btn"
+            class="px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-mono font-semibold transition cursor-pointer text-stone-300 hover:text-cream">
+            3-2
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 bg-surface/90 border border-stone-800 rounded-xl px-2.5 sm:px-3 py-1.5 flex-1 sm:flex-initial sm:min-w-[190px]">
+          <label for="bpmSlider" class="text-[10px] sm:text-[11px] font-mono text-stone-400 shrink-0">BPM</label>
+          <input id="bpmSlider" type="range" min="140" max="240" value="218" class="gold-slider w-full sm:w-28" />
+          <span id="bpmValue" class="text-xs font-mono font-semibold text-amber-300 w-7 text-right shrink-0">218</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Visualizador principal de línea de tiempo (sin scroll horizontal en móvil) -->
+    <section class="bg-charcoal border border-stone-800/90 rounded-2xl shadow-2xl overflow-hidden">
+      <!-- Cabecera de leyenda superior -->
+      <div class="px-3 sm:px-4 py-2 sm:py-2.5 bg-surface/80 border-b border-stone-800/80 flex items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <span class="hidden md:inline font-mono text-[11px] uppercase tracking-wider text-stone-400">Línea de tiempo (8 tiempos)</span>
+          <span class="inline-flex items-center gap-1 text-[10px] sm:text-[11px] text-amber-300">
+            <span class="w-2 h-3 rounded-[2px] bg-cream inline-block"></span> Acento
+          </span>
+          <span class="inline-flex items-center gap-1 text-[10px] sm:text-[11px] text-stone-300">
+            <span class="w-1.5 h-1.5 rounded-sm bg-stone-400 inline-block"></span> Subdiv.
+          </span>
+        </div>
+        <div class="font-mono text-[10px] sm:text-[11px] text-stone-400 shrink-0">
+          Tiempo <span id="currentBeatDisplay" class="text-amber-400 font-semibold">1</span>
+          <span class="text-stone-500">·</span>
+          <span id="currentBarDisplay" class="text-stone-300">Compás 1 / 288</span>
+        </div>
+      </div>
+
+      <!-- Mapa completo de secciones de la canción (toca para saltar) -->
+      <div class="px-3 sm:px-4 py-2 bg-obsidian/70 border-b border-stone-800/80 space-y-1.5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-0.5 sm:gap-2 text-[10px] sm:text-[11px] font-mono">
+          <span class="text-stone-400 truncate">
+            Sección: <strong id="arrangementSectionLabel" class="text-amber-300">Intro · Piano Solo</strong>
+          </span>
+          <span id="arrangementInstrumentsSummary" class="text-[10px] text-stone-400 truncate">
+            Activos: Piano
+          </span>
+        </div>
+        <div id="globalArrangementBar" class="relative h-7 sm:h-6 rounded-lg bg-surface border border-stone-800 overflow-hidden flex cursor-pointer select-none">
+          <!-- Bloques de secciones poblados por JS -->
+          <div id="globalSongPlayhead" class="pointer-events-none absolute top-0 left-0 bottom-0 w-[2px] bg-white shadow-[0_0_8px_#fff] z-10" style="will-change: transform; transform: translate3d(0px, 0, 0);"></div>
+        </div>
+      </div>
+
+      <!-- Contenedor adaptable: columna de instrumentos compacta + lienzo fluido siempre visibles juntos -->
+      <div class="w-full overflow-hidden">
+        <div id="gridWrapper" class="w-full grid grid-cols-[124px_1fr] sm:grid-cols-[236px_1fr] relative select-none">
+          <!-- Columna izquierda fija: cabecera (38px móvil / 46px escritorio) + 10 instrumentos (42px móvil / 52px escritorio) -->
+          <div class="border-r border-stone-800/90 bg-charcoal z-20 min-w-0">
+            <div id="instrumentLabelsHeader" class="h-[38px] sm:h-[46px] px-2.5 sm:px-4 flex items-center justify-between border-b border-stone-800/90 bg-obsidian/60">
+              <span class="text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-stone-400">Instrumento</span>
+              <span class="hidden sm:inline text-[10px] font-mono text-stone-500">Toca para aislar</span>
+            </div>
+            <div id="instrumentLabelsCol">
+              <!-- Poblado por JS -->
+            </div>
+          </div>
+
+          <!-- Columna derecha: lienzo continuo a 60/120fps con línea vertical fija y notas reales en el tiempo -->
+          <div id="timelineViewport" class="relative overflow-hidden bg-[#0e0d0b] min-w-0">
+            <canvas id="timelineCanvas" class="w-full h-[458px] sm:h-[566px] block cursor-pointer"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Analizador de Frecuencias en Tiempo Real -->
+    <section class="bg-charcoal border border-stone-800/90 rounded-2xl p-3 sm:p-5 space-y-3 sm:space-y-3.5">
+      <div class="flex items-start sm:items-center justify-between gap-2">
+        <div class="min-w-0">
+          <span class="text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-amber-400/90">Espectro en Tiempo Real</span>
+          <h2 class="text-xs sm:text-base font-semibold text-cream mt-0.5 truncate">
+            Banda: <span id="spectrumActiveBandLabel" class="text-amber-300">Todo el espectro (40 Hz – 12 kHz)</span>
+          </h2>
+        </div>
+
+        <button id="micToggleBtn" type="button"
+          class="shrink-0 inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-surface hover:bg-stone-800 active:scale-95 border border-stone-700 text-[11px] sm:text-xs text-stone-200 cursor-pointer transition">
+          <span id="micDot" class="w-2 h-2 rounded-full bg-stone-500"></span>
+          <span id="micBtnText">Micrófono</span>
+        </button>
+      </div>
+
+      <div class="relative w-full h-32 sm:h-44 rounded-xl bg-obsidian border border-stone-800/90 overflow-hidden">
+        <canvas id="spectrumCanvas" class="w-full h-full block"></canvas>
+        <div class="absolute bottom-1.5 left-2.5 right-2.5 sm:left-3 sm:right-3 flex justify-between text-[9px] sm:text-[10px] font-mono text-stone-400 pointer-events-none">
+          <span>45 Hz<span class="hidden sm:inline"> · Bajo</span></span>
+          <span>250 Hz<span class="hidden sm:inline"> · Conga/Piano</span></span>
+          <span>1.2 kHz<span class="hidden sm:inline"> · Voz/Metales</span></span>
+          <span>3.5 kHz<span class="hidden sm:inline"> · Campana/Clave</span></span>
+          <span>10 kHz<span class="hidden sm:inline"> · Güiro</span></span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 sm:gap-3">
+        <div class="bg-surface/80 border border-stone-800 rounded-xl p-2 sm:p-2.5">
+          <div class="flex justify-between text-[10px] sm:text-[11px] font-mono mb-1">
+            <span class="text-rose-300">Graves</span>
+            <span id="lowDbVal" class="text-stone-400">0%</span>
+          </div>
+          <div class="h-1.5 sm:h-2 rounded-full bg-obsidian overflow-hidden">
+            <div id="lowBar" class="h-full bg-gradient-to-r from-rose-500 to-amber-400 rounded-full transition-all duration-75" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="bg-surface/80 border border-stone-800 rounded-xl p-2 sm:p-2.5">
+          <div class="flex justify-between text-[10px] sm:text-[11px] font-mono mb-1">
+            <span class="text-amber-300">Medios</span>
+            <span id="midDbVal" class="text-stone-400">0%</span>
+          </div>
+          <div class="h-1.5 sm:h-2 rounded-full bg-obsidian overflow-hidden">
+            <div id="midBar" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 rounded-full transition-all duration-75" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="bg-surface/80 border border-stone-800 rounded-xl p-2 sm:p-2.5">
+          <div class="flex justify-between text-[10px] sm:text-[11px] font-mono mb-1">
+            <span class="text-sky-300">Agudos</span>
+            <span id="highDbVal" class="text-stone-400">0%</span>
+          </div>
+          <div class="h-1.5 sm:h-2 rounded-full bg-obsidian overflow-hidden">
+            <div id="highBar" class="h-full bg-gradient-to-r from-sky-400 to-amber-200 rounded-full transition-all duration-75" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /**
+     * Visualizador de Musicalidad de Salsa — Calibrado acústicamente para «Coco» de Wayne Gorbea
+     * - 8 tiempos (2 compases de 4 tiempos) con subdivisión de corcheas (16 pasos por ciclo).
+     * - 10 instrumentos con frecuencias y patrones medidos sobre la mezcla real (~218 BPM en pasos de baile, Clave 2-3).
+     * - Mapa de ciclos reales (SONG_CYCLE_STARTS) que sigue la aceleración orgánica de la banda en vivo.
+     * - Analizador FFT 4096 en escala logarítmica con resaltado de banda aislada.
+     */
+
+    // Patrones de 16 pasos (2 compases de 8 corcheas) calibrados para «Coco» de Wayne Gorbea
+    // 0 = silencio, 1 = nota/corchea/fantasma, 2 = golpe fuerte/acento/slap
+    const BASE_PATTERNS = {
+      // Son Clave 2-3: 2-side en 2 (2) y 3 (4); 3-side en 5 (8), 6& (11) y 8 (14)
+      clave23: [
+        0, 0, 2, 0, 2, 0, 0, 0,
+        2, 0, 0, 2, 0, 0, 2, 0
+      ],
+      // Son Clave 3-2: 3-side en 1 (0), 2& (3), 4 (6); 2-side en 6 (10) y 7 (12)
+      clave32: [
+        2, 0, 0, 2, 0, 0, 2, 0,
+        0, 0, 2, 0, 2, 0, 0, 0
+      ],
+      // Tumbao real medido en toda la pista: ataques en 2& (3), 4 (6), 6& (11), 8 (14)
+      bass: [
+        0, 0, 0, 2, 0, 0, 2, 0,
+        0, 0, 0, 2, 0, 0, 2, 0
+      ],
+      // Marcha de conga (talón-punta-slap en 1,1&,2 / talón-punta-abierto-abierto en 3,3&,4,4&)
+      conga: [
+        1, 1, 2, 0, 1, 1, 2, 2,
+        1, 1, 2, 0, 1, 1, 2, 2
+      ],
+      // Montuno de piano en 2-3 medido en Coro y Pregón: 1, 2, 3, 4& | 5&, 6&, 7&, 8
+      piano: [
+        2, 0, 2, 0, 2, 0, 0, 2,
+        0, 2, 0, 2, 0, 1, 2, 0
+      ],
+      // Metales (trombones/trompetas) en 2-3
+      brass: [
+        2, 0, 2, 0, 2, 0, 0, 2,
+        0, 1, 0, 2, 0, 0, 2, 0
+      ],
+      // Coro "A mí me gusta el coco" asentado en 2-3
+      vocals: [
+        0, 1, 2, 1, 2, 0, 1, 0,
+        0, 2, 0, 2, 0, 0, 0, 0
+      ],
+      // Campana de mano (bongo bell) en 2-3 medida en Coro/Montuno: 1, 2, 3, 4& | 5&, 6, 6&, 8, 8&
+      campana: [
+        2, 0, 2, 0, 2, 0, 0, 2,
+        0, 2, 1, 2, 0, 0, 2, 1
+      ],
+      // Cáscara de timbal en 2-3 (versos e intro)
+      timbales: [
+        2, 0, 1, 2, 0, 1, 2, 0,
+        2, 0, 1, 2, 1, 1, 0, 2
+      ],
+      // Güiro clásico de salsa (largo-corto-corto en 1, 2, 2&, 3, 4, 4&)
+      guiro: [
+        2, 0, 1, 1, 2, 0, 1, 1,
+        2, 0, 1, 1, 2, 0, 1, 1
+      ],
+      // Maracas continuas en corcheas
+      maracas: [
+        2, 1, 2, 1, 2, 1, 2, 1,
+        2, 1, 2, 1, 2, 1, 2, 1
+      ]
+    };
+
+    // Instrumentos y rangos espectrales calibrados específicamente a esta canción
+    const INSTRUMENTS = [
+      {
+        id: 'clave',
+        name: 'Clave (2-3)',
+        shortName: 'Clave',
+        freqLabel: '1.8–3.6 kHz',
+        shortFreq: '1.8–3.6k',
+        band: 'high',
+        minHz: 1750,
+        maxHz: 3650,
+        color: '#facc15',
+        desc: 'Golpes en 2 y 3 (lado 2) / 5, 6& y 8 (lado 3) que alinean el montuno, los metales y los coros.'
+      },
+      {
+        id: 'bass',
+        name: 'Bajo (Tumbao)',
+        shortName: 'Bajo',
+        freqLabel: '45–190 Hz',
+        shortFreq: '45–190 Hz',
+        band: 'low',
+        minHz: 45,
+        maxHz: 195,
+        color: '#fb7185',
+        desc: 'Baby bass / bajo profundo; entra en 0:09 con tumbao en 2& y 4 / 6& y 8.'
+      },
+      {
+        id: 'conga',
+        name: 'Conga',
+        shortName: 'Conga',
+        freqLabel: '155–980 Hz',
+        shortFreq: '155–980 Hz',
+        band: 'mid',
+        minHz: 155,
+        maxHz: 980,
+        color: '#f59e0b',
+        desc: 'Abiertos cálidos en 4/4& y 8/8&, y slap seco en 2 y 6 (clave para bailar On2).'
+      },
+      {
+        id: 'piano',
+        name: 'Piano (Montuno)',
+        shortName: 'Piano',
+        freqLabel: '240 Hz–2.1 kHz',
+        shortFreq: '240–2.1k',
+        band: 'mid',
+        minHz: 240,
+        maxHz: 2100,
+        color: '#fbbf24',
+        desc: 'Abre la canción solo (0:00–0:09) con guajeo sincopado en octavas.'
+      },
+      {
+        id: 'brass',
+        name: 'Metales (Trombones/Trompetas)',
+        shortName: 'Metales',
+        freqLabel: '850 Hz–4.2 kHz',
+        shortFreq: '850–4.2k',
+        band: 'mid',
+        minHz: 850,
+        maxHz: 4200,
+        color: '#f97316',
+        desc: 'Sección de metales brillante que lidera intros (0:19), mambos (2:35), solo (3:19) y moñas (3:57).'
+      },
+      {
+        id: 'vocals',
+        name: 'Voz y Coros',
+        shortName: 'Voz y Coros',
+        freqLabel: '320 Hz–2.8 kHz · Centro',
+        shortFreq: '320–2.8k',
+        band: 'mid',
+        minHz: 320,
+        maxHz: 2800,
+        color: '#a78bfa',
+        desc: 'Voz líder y coro «A mí me gusta el coco» centrados en estéreo (aislables con Mid/Side).'
+      },
+      {
+        id: 'campana',
+        name: 'Campana / Bongó',
+        shortName: 'Campana',
+        freqLabel: '2.2–5.5 kHz',
+        shortFreq: '2.2–5.5k',
+        band: 'high',
+        minHz: 2200,
+        maxHz: 5500,
+        color: '#38bdf8',
+        desc: 'Cencerro metálico que entra con fuerza en el coro/montuno (1:35+) guiando el pulso.'
+      },
+      {
+        id: 'timbales',
+        name: 'Timbales (Cáscara)',
+        shortName: 'Timbales',
+        freqLabel: '1.2–5.8 kHz',
+        shortFreq: '1.2–5.8k',
+        band: 'high',
+        minHz: 1200,
+        maxHz: 5800,
+        color: '#60a5fa',
+        desc: 'Cáscara rítmica en los versos y campana de mambo en coros, solos y moñas.'
+      },
+      {
+        id: 'guiro',
+        name: 'Güiro',
+        shortName: 'Güiro',
+        freqLabel: '3.8–8.5 kHz',
+        shortFreq: '3.8–8.5k',
+        band: 'high',
+        minHz: 3800,
+        maxHz: 8500,
+        color: '#34d399',
+        desc: 'Raspado constante agudo-medio que sostiene la subdivisión sobre los metales.'
+      },
+      {
+        id: 'maracas',
+        name: 'Maracas',
+        shortName: 'Maracas',
+        freqLabel: '5.0–11.5 kHz',
+        shortFreq: '5.0–11.5k',
+        band: 'high',
+        minHz: 5000,
+        maxHz: 11500,
+        color: '#2dd4bf',
+        desc: 'Aire y grano muy agudo arriba de toda la mezcla; casi 100% aislable con paso alto.'
+      }
+    ];
+
+    // Mapa completo de los 288 compases (144 ciclos de 8 tiempos) medidos en «Coco» (0:00 a 5:17)
+    const SONG_DURATION_SEC = 317.04;
+    const TOTAL_SONG_BARS = 288;
+    const SONG_CYCLE_STARTS = [
+      0.85, 3.26, 5.70, 8.03, 10.25, 12.37, 14.57, 16.74, 18.93, 21.13, 23.33, 25.53,
+      27.81, 30.09, 32.35, 34.61, 36.87, 39.09, 41.32, 43.53, 45.81, 48.13, 50.36, 52.61,
+      54.86, 57.09, 59.31, 61.54, 63.77, 66.00, 68.24, 70.46, 72.69, 74.93, 77.13, 79.37,
+      81.57, 83.77, 86.01, 88.25, 90.47, 92.69, 94.92, 97.12, 99.35, 101.55, 103.74, 105.93,
+      108.11, 110.29, 112.47, 114.64, 116.82, 119.01, 121.18, 123.35, 125.50, 127.67, 129.83, 131.98,
+      134.17, 136.33, 138.48, 140.68, 142.82, 144.98, 147.11, 149.25, 151.39, 153.50, 155.66, 157.83,
+      160.01, 162.19, 164.34, 166.52, 168.69, 170.86, 173.03, 175.20, 177.38, 179.50, 181.63, 183.78,
+      185.89, 188.03, 190.15, 192.30, 194.45, 196.60, 198.78, 201.00, 203.22, 205.38, 207.55, 209.71,
+      211.85, 214.00, 216.14, 218.28, 220.42, 222.55, 224.69, 226.81, 228.94, 231.07, 233.22, 235.35,
+      237.50, 239.66, 241.82, 243.98, 246.15, 248.29, 250.45, 252.61, 254.76, 256.91, 259.06, 261.22,
+      263.36, 265.53, 267.68, 269.84, 271.99, 274.13, 276.25, 278.37, 280.49, 282.60, 284.72, 286.83,
+      288.96, 291.06, 293.20, 295.31, 297.43, 299.55, 301.66, 303.77, 305.90, 308.05, 310.14, 312.26,
+      314.38
+    ];
+
+    const SONG_ARRANGEMENT = [
+      {
+        id: 'intro-piano',
+        name: 'Intro · Piano Solo',
+        startSec: 0,
+        endSec: 9.10,
+        barStart: 1,
+        barEnd: 7,
+        color: 'rgba(251, 191, 36, 0.32)',
+        activeInstruments: ['piano']
+      },
+      {
+        id: 'intro-base',
+        name: 'Intro · Entra Base Rítmica',
+        startSec: 9.10,
+        endSec: 18.93,
+        barStart: 8,
+        barEnd: 16,
+        color: 'rgba(245, 158, 11, 0.28)',
+        activeInstruments: ['clave', 'bass', 'conga', 'piano', 'timbales', 'guiro', 'maracas']
+      },
+      {
+        id: 'intro-brass',
+        name: 'Intro · Entran Metales',
+        startSec: 18.93,
+        endSec: 27.81,
+        barStart: 17,
+        barEnd: 24,
+        color: 'rgba(249, 115, 22, 0.32)',
+        activeInstruments: ['clave', 'bass', 'conga', 'piano', 'brass', 'timbales', 'guiro', 'maracas'],
+        patternOverrides: {
+          brass: [2, 0, 2, 0, 2, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 0]
+        }
+      },
+      {
+        id: 'verso-1',
+        name: 'Verso 1 ("Hay en Cuba muchas frutas...")',
+        startSec: 27.81,
+        endSec: 66.00,
+        barStart: 25,
+        barEnd: 58,
+        color: 'rgba(167, 139, 250, 0.25)',
+        activeInstruments: ['clave', 'bass', 'conga', 'piano', 'brass', 'vocals', 'timbales', 'guiro', 'maracas'],
+        patternOverrides: {
+          brass: [0, 0, 2, 0, 0, 0, 0, 2, 0, 2, 0, 2, 0, 2, 1, 0],
+          vocals: [0, 0, 2, 1, 2, 0, 1, 0, 2, 0, 1, 2, 0, 1, 0, 0]
+        }
+      },
+      {
+        id: 'verso-2',
+        name: 'Verso 2 ("Ahora quiero que me entiendan...")',
+        startSec: 66.00,
+        endSec: 94.92,
+        barStart: 59,
+        barEnd: 84,
+        color: 'rgba(167, 139, 250, 0.34)',
+        activeInstruments: ['clave', 'bass', 'conga', 'piano', 'brass', 'vocals', 'timbales', 'guiro', 'maracas'],
+        patternOverrides: {
+          brass: [2, 0, 2, 0, 2, 0, 0, 2, 0, 2, 0, 2, 0, 1, 0, 2],
+          vocals: [0, 0, 2, 1, 2, 0, 1, 0, 2, 0, 1, 2, 0, 1, 2, 0]
+        }
+      },
+      {
+        id: 'coro-1',
+        name: 'Coro / Montuno ("A mí me gusta el coco")',
+        startSec: 94.92,
+        endSec: 138.48,
+        barStart: 85,
+        barEnd: 124,
+        color: 'rgba(56, 189, 248, 0.3)',
+        activeInstruments: ['clave', 'bass', 'conga', 'piano', 'brass', 'vocals', 'campana', 'timbales', 'guiro', 'maracas'],
+        patternOverrides: {
+          timbales: [2, 0, 2, 0, 2, 0, 0, 2, 0, 2, 0, 2, 0, 0, 2, 1]
+        }
+      },
+      {
+        id: 'corte-margarita',
+        name: 'Corte · Piano y Bajo ("Oye Margarita")',
+        startSec: 138.48,
+        endSec: 155.66,
+        barStart: 125,
+        barEnd: 140,
+        color: 'rgba(251, 191, 36, 0.28)',
+        activeInstruments: ['clave', 'bass', 'conga', 'piano', 'vocals', 'timbales', 'guiro', 'maracas'],
+        patternOverrides: {
+          bass: [1, 0, 2, 0, 0, 0, 2, 0, 0, 2, 0, 1, 0, 0, 2, 0],
+          piano: [2, 0, 2, 0, 0, 2, 1, 2, 0, 2, 0, 2, 0, 1, 1, 2],
+          vocals: [0, 0, 2, 0, 1, 0, 0, 0, 2, 0, 1, 0, 0, 0, 0, 0]
+        }
+      },
+      {
+        id: 'mambo',
+        name: 'Mambo de Metales (Instrumental)',
+        startSec: 155.66,
+        endSec: 173.03,
+        barStart: 141,
+        barEnd: 156,
+        color: 'rgba(249, 115, 22, 0.42)',
+        activeInstruments: ['clave', 'bass', 'conga', 'piano', 'brass', 'campana', 'timbales', 'guiro', 'maracas'],
+        patternOverrides: {
+          brass: [2, 0, 0, 0, 2, 0, 1, 2, 0, 2, 0, 2, 0, 0, 2, 0],
+          timbales: [2, 0, 2, 0, 2, 0, 0, 2, 0, 2, 0, 2, 0, 0, 2, 1]
+        }
+      },
+      {
+        id: 'coro-2',
+        name: 'Coro 2 ("Ven para que pruebes...")',
+        startSec: 173.03,
+        endSec: 198.78,
+        barStart: 157,
+        barEnd: 180,
+        color: 'rgba(56, 189, 248, 0.34)',
+        activeInstruments: ['clave', 'bass', 'conga', 'piano', 'brass', 'vocals', 'campana', 'timbales', 'guiro', 'maracas'],
+        patternOverrides: {
+          vocals: [2, 0, 1, 1, 2, 0, 1, 0, 2, 0, 2, 2, 0, 1, 2, 0],
+          brass: [2, 0, 1, 0, 1, 0, 0, 2, 0, 0, 1, 2, 0, 0, 2, 0],
+          timbales: [2, 0, 2, 0, 2, 0, 0, 2, 0, 2, 0, 2, 0, 0, 2, 1]
+        }
+      },
+      {
+        id: 'solo-trompeta',
+        name: 'Solo de Trompeta + Coro',
+        startSec: 198.78,
+        endSec: 237.50,
+        barStart: 181,
+        barEnd: 216,
+        color: 'rgba(245, 158, 11, 0.36)',
+        activeInstruments: ['clave', 'bass', 'conga', 'piano', 'brass', 'vocals', 'campana', 'timbales', 'guiro', 'maracas'],
+        patternOverrides: {
+          brass: [2, 0, 2, 0, 2, 0, 0, 2, 1, 0, 0, 2, 1, 0, 2, 1],
+          timbales: [2, 0, 2, 0, 2, 0, 0, 2, 0, 2, 0, 2, 0, 0, 2, 1]
+        }
+      },
+      {
+        id: 'mona',
+        name: 'Moña de Metales',
+        startSec: 237.50,
+        endSec: 271.99,
+        barStart: 217,
+        barEnd: 248,
+        color: 'rgba(251, 113, 133, 0.36)',
+        activeInstruments: ['clave', 'bass', 'conga', 'piano', 'brass', 'campana', 'timbales', 'guiro', 'maracas'],
+        patternOverrides: {
+          brass: [2, 0, 2, 1, 2, 0, 0, 2, 0, 0, 0, 2, 0, 0, 2, 1],
+          timbales: [2, 0, 2, 0, 2, 0, 0, 2, 0, 2, 0, 2, 0, 0, 2, 1]
+        }
+      },
+      {
+        id: 'pregon-final',
+        name: 'Pregón Final ("Qué manera de gustarme...")',
+        startSec: 271.99,
+        endSec: 303.77,
+        barStart: 249,
+        barEnd: 278,
+        color: 'rgba(52, 211, 153, 0.32)',
+        activeInstruments: ['clave', 'bass', 'conga', 'piano', 'brass', 'vocals', 'campana', 'timbales', 'guiro', 'maracas'],
+        patternOverrides: {
+          vocals: [2, 1, 2, 1, 2, 1, 2, 0, 0, 2, 0, 2, 0, 1, 2, 0],
+          timbales: [2, 0, 2, 0, 2, 0, 0, 2, 0, 2, 0, 2, 0, 0, 2, 1]
+        }
+      },
+      {
+        id: 'cierre',
+        name: 'Cierre Instrumental',
+        startSec: 303.77,
+        endSec: 317.04,
+        barStart: 279,
+        barEnd: 288,
+        color: 'rgba(249, 115, 22, 0.4)',
+        activeInstruments: ['clave', 'bass', 'conga', 'piano', 'brass', 'campana', 'timbales', 'guiro', 'maracas'],
+        patternOverrides: {
+          brass: [2, 0, 2, 0, 2, 0, 0, 2, 0, 1, 0, 2, 0, 0, 2, 2],
+          timbales: [2, 0, 2, 0, 2, 0, 0, 2, 0, 2, 0, 2, 0, 0, 2, 1]
+        }
+      }
+    ];
+
+    // Estilos de baile: qué tiempos (1..8) son los breaks principales de paso
+    const DANCE_STYLES = {
+      on1: {
+        label: 'On1 · 1-2-3 / 5-6-7',
+        breakBeats: [1, 5],
+        stepBeats: [1, 2, 3, 5, 6, 7],
+        note: 'Breaks en 1 y 5: el paso adelante/atrás coincide con el inicio de cada compás de 4 tiempos.'
+      },
+      on2: {
+        label: 'On2 · 2-3-4 / 6-7-8',
+        breakBeats: [2, 6],
+        stepBeats: [2, 3, 4, 6, 7, 8],
+        note: 'Breaks en 2 y 6 (ET2/Power2): sintoniza con el slap de la conga y el sentir de la clave.'
+      },
+      on6: {
+        label: 'Tiempo 6 · 6-7-8 / 2-3-4',
+        breakBeats: [6, 2],
+        stepBeats: [6, 7, 8, 2, 3, 4],
+        note: 'Breaks en 6 y 2: muy usado en estilos de baile que inician el peso en el 6.'
+      }
+    };
+
+    // Estado global de la aplicación
+    const state = {
+      isPlaying: false,
+      bpm: 218,
+      danceStyle: 'on1',
+      claveDir: '2-3', // '2-3' o '3-2'
+      isolatedId: null, // null = todos los instrumentos; string = instrumento aislado
+      currentStep: 0, // 0..15 (cada paso es una corchea)
+      lastFrameTime: null,
+      stepAccumulator: 0,
+      micActive: false,
+      micStream: null,
+      micSource: null,
+      hasExternalTrack: true,
+      isBuiltInTrack: true,
+      songOffsetSec: 0.85,
+      synthElapsedSec: 0,
+      lastSyncedStep: -1,
+      activeArrangementId: 'intro-piano',
+      // Reloj interpolado para movimiento fluido de 60/120fps sin cortes de currentTime
+      clockAnchored: false,
+      clockAnchorAudio: 0,
+      clockAnchorPerf: 0,
+      lastRawAudioTime: 0,
+      lastSmoothSongTime: 0
+    };
+
+    // Web Audio API variables y grafo de separación
+    let audioCtx = null;
+    let masterGain = null;
+    let analyser = null;
+    let freqDataArray = null;
+    let externalMediaSource = null;
+
+    // Nodos del Separador de Audio Real
+    let sepGraph = null;
+
+    // Referencias DOM
+    const playerCard = document.getElementById('playerCard');
+    const bpmSlider = document.getElementById('bpmSlider');
+    const bpmValue = document.getElementById('bpmValue');
+    const gridWrapper = document.getElementById('gridWrapper');
+    const timelineViewport = document.getElementById('timelineViewport');
+    const timelineCanvas = document.getElementById('timelineCanvas');
+    const timelineCtx = timelineCanvas.getContext('2d');
+    const instrumentLabelsHeader = document.getElementById('instrumentLabelsHeader');
+    const instrumentLabelsCol = document.getElementById('instrumentLabelsCol');
+    const currentBeatDisplay = document.getElementById('currentBeatDisplay');
+    const currentBarDisplay = document.getElementById('currentBarDisplay');
+    const statusMessageBox = document.getElementById('statusMessageBox');
+
+    const externalAudioEl = document.getElementById('externalAudioEl');
+    const loadedTrackName = document.getElementById('loadedTrackName');
+    const songTimeDisplay = document.getElementById('songTimeDisplay');
+    const separatorActiveBadge = document.getElementById('separatorActiveBadge');
+    const clearIsolationBtn = document.getElementById('clearIsolationBtn');
+    const spectrumActiveBandLabel = document.getElementById('spectrumActiveBandLabel');
+    const arrangementSectionLabel = document.getElementById('arrangementSectionLabel');
+    const arrangementInstrumentsSummary = document.getElementById('arrangementInstrumentsSummary');
+    const globalArrangementBar = document.getElementById('globalArrangementBar');
+    const globalSongPlayhead = document.getElementById('globalSongPlayhead');
+
+    const micToggleBtn = document.getElementById('micToggleBtn');
+    const micDot = document.getElementById('micDot');
+    const micBtnText = document.getElementById('micBtnText');
+
+    const spectrumCanvas = document.getElementById('spectrumCanvas');
+    const spectrumCtx = spectrumCanvas.getContext('2d');
+    const lowBar = document.getElementById('lowBar');
+    const midBar = document.getElementById('midBar');
+    const highBar = document.getElementById('highBar');
+    const lowDbVal = document.getElementById('lowDbVal');
+    const midDbVal = document.getElementById('midDbVal');
+    const highDbVal = document.getElementById('highDbVal');
+
+    // Cachés de geometría y datos precalculados para evitar reflows y recreaciones DOM
+    let cachedTrackWidth = 740;
+    let cachedTimelineCssW = 740;
+    let cachedTimelineCssH = 566;
+    let cachedTimelineHeaderCssH = 46;
+    let cachedTimelineWidth = 740;
+    let cachedTimelineHeight = 566;
+    let cachedTimelineDpr = 1;
+    let cachedGlobalBarWidth = 988;
+    let cachedCanvasWidth = 600;
+    let cachedCanvasHeight = 176;
+    let cachedCanvasDpr = 1;
+    let activeSpectrumGrad = null;
+    let mutedSpectrumGrad = null;
+    let songBeats = [];
+    let songNotesByInst = {};
+    let lastDisplayedBeat = -1;
+    let lastDisplayedBarText = '';
+    let lastDisplayedSecId = '';
+    let lastLowEnergy = -1;
+    let lastMidEnergy = -1;
+    let lastHighEnergy = -1;
+
+    // Muestra un aviso discreto en pantalla
+    function showNotice(msg) {
+      statusMessageBox.textContent = msg;
+      statusMessageBox.classList.remove('hidden');
+      clearTimeout(showNotice._timer);
+      showNotice._timer = setTimeout(() => {
+        statusMessageBox.classList.add('hidden');
+      }, 4500);
+    }
+
+    // Helper para crear un filtro biquad configurado
+    function makeFilter(type, freq, q = 0.707, gain = 0) {
+      const f = audioCtx.createBiquadFilter();
+      f.type = type;
+      f.frequency.value = freq;
+      f.Q.value = q;
+      f.gain.value = gain;
+      return f;
+    }
+
+    // Construye el grafo paralelo de aislamiento por instrumento
+    function buildAudioRoutingGraph() {
+      if (!audioCtx || sepGraph) return;
+
+      const input = audioCtx.createGain();
+      const mixer = audioCtx.createGain();
+
+      // Limitador suave de seguridad para evitar saturación
+      const limiter = audioCtx.createDynamicsCompressor();
+      limiter.threshold.value = -4;
+      limiter.knee.value = 12;
+      limiter.ratio.value = 6;
+      limiter.attack.value = 0.005;
+      limiter.release.value = 0.12;
+
+      mixer.connect(limiter);
+      limiter.connect(analyser);
+
+      // 1. Ruta directa: mezcla completa sin coloración
+      const fullMixGain = audioCtx.createGain();
+      fullMixGain.gain.value = 1;
+      input.connect(fullMixGain);
+      fullMixGain.connect(mixer);
+
+      // 2. Rutas paralelas para aislar cada instrumento al hacer clic
+      const soloBuses = {};
+
+      const createChainBus = (nodes, compensationGain = 1.4) => {
+        const outGain = audioCtx.createGain();
+        outGain.gain.value = 0;
+        const compGain = audioCtx.createGain();
+        compGain.gain.value = compensationGain;
+
+        let prev = input;
+        nodes.forEach((n) => {
+          prev.connect(n);
+          prev = n;
+        });
+        prev.connect(compGain);
+        compGain.connect(outGain);
+        outGain.connect(mixer);
+        return { nodes, compGain, outGain };
+      };
+
+      // Bajo: 45-190 Hz
+      soloBuses.bass = createChainBus([
+        makeFilter('highpass', 38, 0.7),
+        makeFilter('lowpass', 195, 0.8),
+        makeFilter('lowpass', 195, 0.8),
+        makeFilter('peaking', 90, 1.1, 3)
+      ], 1.45);
+
+      // Conga: 155-980 Hz
+      soloBuses.conga = createChainBus([
+        makeFilter('highpass', 150, 0.9),
+        makeFilter('lowpass', 980, 0.9),
+        makeFilter('peaking', 230, 1.4, 3.5),
+        makeFilter('peaking', 780, 1.8, 4.5)
+      ], 1.5);
+
+      // Piano: 240 Hz - 2.1 kHz
+      soloBuses.piano = createChainBus([
+        makeFilter('highpass', 240, 0.9),
+        makeFilter('lowpass', 2100, 0.9),
+        makeFilter('peaking', 620, 1.3, 4),
+        makeFilter('peaking', 1250, 1.4, 2.5)
+      ], 1.5);
+
+      // Metales (Trompetas): 850 Hz - 4.2 kHz
+      soloBuses.brass = createChainBus([
+        makeFilter('highpass', 850, 1.0),
+        makeFilter('lowpass', 4200, 0.9),
+        makeFilter('peaking', 1850, 1.5, 5),
+        makeFilter('peaking', 2950, 1.6, 3)
+      ], 1.55);
+
+      // Voz y Coros: Extractor Mid (L+R)*0.5 + banda 320 Hz - 2.8 kHz
+      {
+        const splitter = audioCtx.createChannelSplitter(2);
+        const midSum = audioCtx.createGain();
+        const midL = audioCtx.createGain();
+        const midR = audioCtx.createGain();
+        midL.gain.value = 0.55;
+        midR.gain.value = 0.55;
+        input.connect(splitter);
+        splitter.connect(midL, 0);
+        splitter.connect(midR, 1);
+        midL.connect(midSum);
+        midR.connect(midSum);
+
+        const hp = makeFilter('highpass', 320, 0.9);
+        const lp = makeFilter('lowpass', 2800, 0.9);
+        const pk1 = makeFilter('peaking', 1150, 1.2, 4.5);
+        const pk2 = makeFilter('peaking', 2100, 1.4, 2.0);
+        const compGain = audioCtx.createGain();
+        compGain.gain.value = 1.55;
+        const outGain = audioCtx.createGain();
+        outGain.gain.value = 0;
+
+        midSum.connect(hp);
+        hp.connect(lp);
+        lp.connect(pk1);
+        pk1.connect(pk2);
+        pk2.connect(compGain);
+        compGain.connect(outGain);
+        outGain.connect(mixer);
+        soloBuses.vocals = { nodes: [hp, lp, pk1, pk2], compGain, outGain };
+      }
+
+      // Clave (2-3): 1.8 - 3.6 kHz
+      soloBuses.clave = createChainBus([
+        makeFilter('highpass', 1750, 1.2),
+        makeFilter('lowpass', 3650, 1.2),
+        makeFilter('peaking', 2550, 2.2, 6)
+      ], 1.8);
+
+      // Campana / Bongó: 2.2 - 5.5 kHz
+      soloBuses.campana = createChainBus([
+        makeFilter('highpass', 2200, 1.1),
+        makeFilter('lowpass', 5500, 1.0),
+        makeFilter('peaking', 3450, 1.9, 5.5)
+      ], 1.7);
+
+      // Timbales (Cáscara): 1.2 - 5.8 kHz
+      soloBuses.timbales = createChainBus([
+        makeFilter('highpass', 1200, 1.0),
+        makeFilter('lowpass', 5800, 1.0),
+        makeFilter('peaking', 4200, 1.7, 4.5)
+      ], 1.6);
+
+      // Güiro: 3.8 - 8.5 kHz
+      soloBuses.guiro = createChainBus([
+        makeFilter('highpass', 3800, 1.1),
+        makeFilter('lowpass', 8500, 1.0),
+        makeFilter('peaking', 5600, 1.5, 4)
+      ], 1.9);
+
+      // Maracas: 5.0 - 11.5 kHz
+      soloBuses.maracas = createChainBus([
+        makeFilter('highpass', 4900, 0.9),
+        makeFilter('highpass', 5100, 0.9),
+        makeFilter('lowpass', 12000, 0.7)
+      ], 2.25);
+
+      sepGraph = {
+        input,
+        mixer,
+        fullMixGain,
+        soloBuses
+      };
+
+      updateAudioSeparationRouting();
+    }
+
+    // Actualiza en tiempo real el instrumento aislado o restaura la mezcla completa
+    function updateAudioSeparationRouting() {
+      const activeInst = INSTRUMENTS.find((i) => i.id === state.isolatedId) || null;
+
+      if (activeInst) {
+        separatorActiveBadge.textContent = `Aislado: ${activeInst.shortName || activeInst.name}`;
+        spectrumActiveBandLabel.textContent = `${activeInst.shortName || activeInst.name} (${activeInst.freqLabel})`;
+        clearIsolationBtn.classList.remove('hidden');
+      } else {
+        separatorActiveBadge.textContent = 'Todos los instrumentos';
+        spectrumActiveBandLabel.textContent = 'Todo el espectro (40 Hz – 12 kHz)';
+        clearIsolationBtn.classList.add('hidden');
+      }
+
+      if (!audioCtx || !sepGraph) return;
+
+      const t = audioCtx.currentTime;
+      const tau = 0.025;
+
+      if (activeInst) {
+        sepGraph.fullMixGain.gain.setTargetAtTime(0, t, tau);
+        INSTRUMENTS.forEach((inst) => {
+          const bus = sepGraph.soloBuses[inst.id];
+          if (bus) {
+            bus.outGain.gain.setTargetAtTime(inst.id === activeInst.id ? 1 : 0, t, tau);
+          }
+        });
+      } else {
+        sepGraph.fullMixGain.gain.setTargetAtTime(1, t, tau);
+        INSTRUMENTS.forEach((inst) => {
+          const bus = sepGraph.soloBuses[inst.id];
+          if (bus) bus.outGain.gain.setTargetAtTime(0, t, tau);
+        });
+      }
+    }
+
+    // Alterna el aislamiento de un instrumento (clic = aislar, segundo clic = toda la canción)
+    function toggleInstrumentIsolation(instId) {
+      ensureAudioContext();
+      state.isolatedId = state.isolatedId === instId ? null : instId;
+      updateAudioSeparationRouting();
+      renderInstrumentRows();
+    }
+
+    // Inicializa o reanuda el AudioContext de forma segura
+    function ensureAudioContext() {
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = 0.72;
+
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 4096;
+          analyser.smoothingTimeConstant = 0.82;
+
+          masterGain.connect(analyser);
+          analyser.connect(audioCtx.destination);
+
+          freqDataArray = new Uint8Array(analyser.frequencyBinCount);
+          buildAudioRoutingGraph();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      } catch (err) {
+        showNotice('No se pudo inicializar Web Audio API en este navegador.');
+      }
+    }
+
+    // Genera un buffer de ruido blanco reutilizable para percusión (maracas, güiro, slap, campana)
+    let noiseBufferCache = null;
+    function getNoiseBuffer() {
+      if (!audioCtx) return null;
+      if (noiseBufferCache) return noiseBufferCache;
+      const sampleRate = audioCtx.sampleRate;
+      const length = sampleRate * 1.0;
+      const buffer = audioCtx.createBuffer(1, length, sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < length; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      noiseBufferCache = buffer;
+      return buffer;
+    }
+
+    // Síntesis percutiva y armónica por instrumento
+    function triggerInstrumentSound(instId, velocity = 1) {
+      if (!audioCtx || !masterGain || audioCtx.state !== 'running') return;
+      const now = audioCtx.currentTime;
+      const gainScale = velocity >= 2 ? 1.0 : 0.62;
+
+      try {
+        if (instId === 'clave') {
+          // Dos osciladores agudos de madera (~2550 Hz y ~3700 Hz) con decaimiento muy corto
+          [2550, 3720].forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now);
+            osc.frequency.exponentialRampToValueAtTime(freq * 0.88, now + 0.045);
+
+            g.gain.setValueAtTime(0.001, now);
+            g.gain.linearRampToValueAtTime((idx === 0 ? 0.35 : 0.2) * gainScale, now + 0.003);
+            g.gain.exponentialRampToValueAtTime(0.0008, now + 0.055);
+
+            osc.connect(g);
+            g.connect(masterGain);
+            osc.start(now);
+            osc.stop(now + 0.06);
+          });
+        } else if (instId === 'conga') {
+          // Cuerpo grave de conga + slap agudo si velocity >= 2
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = 'sine';
+          const startFreq = velocity >= 2 ? 235 : 175;
+          const endFreq = velocity >= 2 ? 115 : 88;
+          osc.frequency.setValueAtTime(startFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(endFreq, now + 0.16);
+
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.45 * gainScale, now + 0.008);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+          osc.connect(g);
+          g.connect(masterGain);
+          osc.start(now);
+          osc.stop(now + 0.24);
+
+          if (velocity >= 2) {
+            const nSrc = audioCtx.createBufferSource();
+            nSrc.buffer = getNoiseBuffer();
+            const bp = audioCtx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.setValueAtTime(1450, now);
+            bp.Q.value = 3.2;
+
+            const ng = audioCtx.createGain();
+            ng.gain.setValueAtTime(0.28, now);
+            ng.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+
+            nSrc.connect(bp);
+            bp.connect(ng);
+            ng.connect(masterGain);
+            nSrc.start(now);
+            nSrc.stop(now + 0.055);
+          }
+        } else if (instId === 'bass') {
+          // Bajo profundo tipo tumbao (notas en escala de La/Do menor salsero)
+          const notes = [82.41, 98.0, 110.0, 130.81];
+          const freq = notes[state.currentStep % notes.length];
+          const osc = audioCtx.createOscillator();
+          const lp = audioCtx.createBiquadFilter();
+          const g = audioCtx.createGain();
+
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, now);
+
+          lp.type = 'lowpass';
+          lp.frequency.setValueAtTime(260, now);
+          lp.frequency.exponentialRampToValueAtTime(110, now + 0.28);
+
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.42 * gainScale, now + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+
+          osc.connect(lp);
+          lp.connect(g);
+          g.connect(masterGain);
+          osc.start(now);
+          osc.stop(now + 0.34);
+        } else if (instId === 'piano') {
+          // Acorde de montuno con filtro cálido
+          const chordFreqs = velocity >= 2 ? [261.63, 311.13, 392.0] : [220.0, 261.63, 329.63];
+          chordFreqs.forEach((f) => {
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(f, now);
+
+            g.gain.setValueAtTime(0.001, now);
+            g.gain.linearRampToValueAtTime(0.11 * gainScale, now + 0.012);
+            g.gain.exponentialRampToValueAtTime(0.0008, now + 0.2);
+
+            osc.connect(g);
+            g.connect(masterGain);
+            osc.start(now);
+            osc.stop(now + 0.22);
+          });
+        } else if (instId === 'brass') {
+          // Sección de trompetas brillante con envolvente de ataque rápido
+          const brassFreqs = velocity >= 2 ? [587.33, 698.46, 880.0] : [523.25, 659.25];
+          brassFreqs.forEach((f) => {
+            const osc = audioCtx.createOscillator();
+            const bp = audioCtx.createBiquadFilter();
+            const g = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(f, now);
+
+            bp.type = 'bandpass';
+            bp.frequency.setValueAtTime(1950, now);
+            bp.Q.value = 1.4;
+
+            g.gain.setValueAtTime(0.001, now);
+            g.gain.linearRampToValueAtTime(0.095 * gainScale, now + 0.014);
+            g.gain.exponentialRampToValueAtTime(0.0008, now + 0.17);
+
+            osc.connect(bp);
+            bp.connect(g);
+            g.connect(masterGain);
+            osc.start(now);
+            osc.stop(now + 0.19);
+          });
+        } else if (instId === 'vocals') {
+          // Formante vocal cálido tipo coro salsero
+          const vFreqs = velocity >= 2 ? [392.0, 466.16] : [329.63, 392.0];
+          vFreqs.forEach((f) => {
+            const osc = audioCtx.createOscillator();
+            const bp = audioCtx.createBiquadFilter();
+            const g = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(f, now);
+
+            bp.type = 'bandpass';
+            bp.frequency.setValueAtTime(980, now);
+            bp.Q.value = 2.6;
+
+            g.gain.setValueAtTime(0.001, now);
+            g.gain.linearRampToValueAtTime(0.11 * gainScale, now + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.0008, now + 0.2);
+
+            osc.connect(bp);
+            bp.connect(g);
+            g.connect(masterGain);
+            osc.start(now);
+            osc.stop(now + 0.22);
+          });
+        } else if (instId === 'campana') {
+          // Metálico agudo de campana
+          [880, 1345].forEach((f, i) => {
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(f, now);
+
+            g.gain.setValueAtTime(0.001, now);
+            g.gain.linearRampToValueAtTime((i === 0 ? 0.09 : 0.06) * gainScale, now + 0.004);
+            g.gain.exponentialRampToValueAtTime(0.0008, now + 0.14);
+
+            osc.connect(g);
+            g.connect(masterGain);
+            osc.start(now);
+            osc.stop(now + 0.15);
+          });
+        } else if (instId === 'timbales') {
+          // Cáscara / rimshot agudo
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.exponentialRampToValueAtTime(210, now + 0.07);
+
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.22 * gainScale, now + 0.004);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+
+          osc.connect(g);
+          g.connect(masterGain);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        } else if (instId === 'maracas') {
+          // Shhh agudo filtrado
+          const nSrc = audioCtx.createBufferSource();
+          nSrc.buffer = getNoiseBuffer();
+          const hp = audioCtx.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.setValueAtTime(4800, now);
+
+          const g = audioCtx.createGain();
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.14 * gainScale, now + 0.004);
+          g.gain.exponentialRampToValueAtTime(0.0008, now + 0.045);
+
+          nSrc.connect(hp);
+          hp.connect(g);
+          g.connect(masterGain);
+          nSrc.start(now);
+          nSrc.stop(now + 0.05);
+        } else if (instId === 'guiro') {
+          // Rasguido de güiro con filtro pasa-banda y envolvente corta
+          const nSrc = audioCtx.createBufferSource();
+          nSrc.buffer = getNoiseBuffer();
+          const bp = audioCtx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(3400, now);
+          bp.frequency.linearRampToValueAtTime(4600, now + 0.08);
+          bp.Q.value = 2.4;
+
+          const g = audioCtx.createGain();
+          const dur = velocity >= 2 ? 0.11 : 0.065;
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.16 * gainScale, now + 0.006);
+          g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+
+          nSrc.connect(bp);
+          bp.connect(g);
+          g.connect(masterGain);
+          nSrc.start(now);
+          nSrc.stop(now + dur + 0.01);
+        }
+      } catch (e) {
+        // Ignora errores puntuales de nodos de audio al detener rápidamente
+      }
+    }
+
+    // Pequeño click de guía de conteo en el tiempo 1 o break principal
+    function triggerGuideClick(beatNumber) {
+      if (!audioCtx || !masterGain || audioCtx.state !== 'running') return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(beatNumber === 1 ? 1100 : 820, now);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.09, now + 0.002);
+      g.gain.exponentialRampToValueAtTime(0.0005, now + 0.03);
+      osc.connect(g);
+      g.connect(masterGain);
+      osc.start(now);
+      osc.stop(now + 0.035);
+    }
+
+    // Determina si un instrumento debe sonar en el paso actual
+    function isInstrumentAudible(instId) {
+      return !state.isolatedId || state.isolatedId === instId;
+    }
+
+    // Obtiene la sección del arreglo completo según el segundo actual
+    function getArrangementAtTime(sec) {
+      for (let i = 0; i < SONG_ARRANGEMENT.length; i++) {
+        if (sec >= SONG_ARRANGEMENT[i].startSec && sec < SONG_ARRANGEMENT[i].endSec) {
+          return SONG_ARRANGEMENT[i];
+        }
+      }
+      return SONG_ARRANGEMENT[SONG_ARRANGEMENT.length - 1];
+    }
+
+    function getCurrentArrangementSection() {
+      if (!state.isBuiltInTrack || (state.isPlaying && externalAudioEl.paused)) {
+        return null; // Modo sintetizador libre o pista externa: todos los instrumentos activos
+      }
+      return SONG_ARRANGEMENT.find((s) => s.id === state.activeArrangementId) || SONG_ARRANGEMENT[0];
+    }
+
+    // Calcula paso fraccional, índice de ciclo de 8 tiempos y BPM local usando SONG_CYCLE_STARTS
+    function getBuiltInCyclePosition(curSecTime) {
+      const lastIdx = SONG_CYCLE_STARTS.length - 1;
+      if (curSecTime < SONG_CYCLE_STARTS[0]) {
+        const cycleDur0 = Math.max(1.5, SONG_CYCLE_STARTS[1] - SONG_CYCLE_STARTS[0]);
+        const frac0 = (curSecTime - SONG_CYCLE_STARTS[0]) / cycleDur0;
+        const stepFloat0 = (((frac0 * 16) % 16) + 16) % 16;
+        return { stepFloat: stepFloat0, cycleIdx: 0, localBpm: Math.round(480 / cycleDur0) };
+      }
+      let lo = 0;
+      let hi = lastIdx - 1;
+      while (lo < hi) {
+        const mid = (lo + hi + 1) >> 1;
+        if (SONG_CYCLE_STARTS[mid] <= curSecTime) lo = mid;
+        else hi = mid - 1;
+      }
+      const cycleIdx = Math.min(lo, lastIdx - 1);
+      const tStart = SONG_CYCLE_STARTS[cycleIdx];
+      const tEnd = SONG_CYCLE_STARTS[cycleIdx + 1];
+      const cycleDur = Math.max(1.5, tEnd - tStart);
+      const frac = (curSecTime - tStart) / cycleDur;
+      const stepFloat = (((frac * 16) % 16) + 16) % 16;
+      const localBpm = Math.round(480 / cycleDur);
+      return { stepFloat, cycleIdx, localBpm };
+    }
+
+    function isInstrumentInArrangement(instId) {
+      const sec = getCurrentArrangementSection();
+      if (!sec) return true;
+      return sec.activeInstruments.includes(instId);
+    }
+
+    // Obtiene el patrón de 16 pasos según sección de la canción y dirección de clave
+    function getPatternForInstrument(instId) {
+      const sec = getCurrentArrangementSection();
+      if (sec && sec.patternOverrides && sec.patternOverrides[instId]) {
+        return sec.patternOverrides[instId];
+      }
+      if (instId === 'clave') {
+        return state.claveDir === '2-3' ? BASE_PATTERNS.clave23 : BASE_PATTERNS.clave32;
+      }
+      return BASE_PATTERNS[instId];
+    }
+
+    // Búsqueda binaria rápida O(log N): primer elemento con item.t >= minTime
+    function lowerBoundByTime(arr, minTime) {
+      let lo = 0;
+      let hi = arr.length;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (arr[mid].t < minTime) lo = mid + 1;
+        else hi = mid;
+      }
+      return lo;
+    }
+
+    // Construye la partitura temporal completa (0:00 a 5:17) para que cada instrumento entre y salga fluidamente desde la derecha
+    function buildSongTimelineData() {
+      songBeats = [];
+      songNotesByInst = {};
+      INSTRUMENTS.forEach((inst) => {
+        songNotesByInst[inst.id] = [];
+      });
+
+      // 1. Marcas de tiempos 1..8 sobre los 145 ciclos medidos
+      for (let c = 0; c < SONG_CYCLE_STARTS.length; c++) {
+        const tA = SONG_CYCLE_STARTS[c];
+        const tB = c + 1 < SONG_CYCLE_STARTS.length ? SONG_CYCLE_STARTS[c + 1] : tA + 2.12;
+        const dur = tB - tA;
+        const beatDur = dur / 8;
+        for (let b = 1; b <= 8; b++) {
+          const tb = tA + (b - 1) * beatDur;
+          if (tb <= 315.2) {
+            songBeats.push({ t: tb, beat: b, cycleIdx: c, beatDur });
+          }
+        }
+      }
+
+      // 2. Intro real medida al milisegundo (0:00.85 – 0:10.25): 2 frases de piano + silencios + corte de entrada de banda
+      const introPianoHits = [
+        // Frase 1 de piano solo (0:00.85 – 0:03.14), seguida de silencio hasta 0:04.36
+        [0.85, 2], [1.18, 2], [1.48, 2], [1.80, 2], [2.29, 2], [2.84, 2], [3.14, 2],
+        // Llamada sincopada de piano (0:04.36 – 0:05.09)
+        [4.36, 2], [4.63, 1], [4.81, 1], [5.09, 2],
+        // Frase 2 de piano solo (0:05.70 – 0:07.94), seguida de silencio hasta 0:09.10
+        [5.70, 2], [6.01, 2], [6.31, 2], [6.63, 2], [7.06, 2], [7.63, 2], [7.94, 2]
+      ];
+      introPianoHits.forEach(([t, val]) => {
+        songNotesByInst.piano.push({ t, val });
+      });
+
+      // Corte unísono de entrada de la base rítmica (0:09.10 – 0:10.13 -> aterriza en el 1 de 0:10.25)
+      const breakStrong = [[9.10, 2], [9.56, 2], [9.82, 2], [10.13, 2]];
+      const breakShaker = [[9.10, 2], [9.56, 1], [9.82, 2], [10.13, 1]];
+      ['piano', 'bass', 'conga', 'timbales'].forEach((id) => {
+        breakStrong.forEach(([t, val]) => songNotesByInst[id].push({ t, val }));
+      });
+      ['guiro', 'maracas'].forEach((id) => {
+        breakShaker.forEach(([t, val]) => songNotesByInst[id].push({ t, val }));
+      });
+
+      // 3. Ciclos de surco y secciones de toda la canción (c = 4 -> 0:10.25 hasta el cierre en 5:14.65)
+      for (let c = 4; c < SONG_CYCLE_STARTS.length; c++) {
+        const tA = SONG_CYCLE_STARTS[c];
+        const tB = c + 1 < SONG_CYCLE_STARTS.length ? SONG_CYCLE_STARTS[c + 1] : tA + 2.12;
+        const dur = tB - tA;
+
+        // Cortes reales de banda en Verso 1 (0:27.81 "Hay en Cuba..." y 0:45.81 "La piña...")
+        if (c === 12 || c === 20) {
+          ['bass', 'conga', 'piano', 'timbales', 'brass'].forEach((id) => {
+            songNotesByInst[id].push({ t: tA, val: 2 });
+          });
+          if (state.claveDir === '3-2') {
+            songNotesByInst.clave.push({ t: tA, val: 2 });
+          }
+          // Voz entra libre sobre el silencio del corte
+          [[2, 2], [3, 1], [4, 2], [6, 1], [8, 2], [10, 1], [11, 2], [13, 1]].forEach(([s, val]) => {
+            songNotesByInst.vocals.push({ t: tA + (s / 16) * dur, val });
+          });
+          // Llamada en tiempo 8 para retomar la marcha en el siguiente ciclo
+          const tPickup = tA + (14 / 16) * dur;
+          ['bass', 'conga', 'piano', 'timbales'].forEach((id) => {
+            songNotesByInst[id].push({ t: tPickup, val: 2 });
+          });
+          if (state.claveDir === '2-3') {
+            songNotesByInst.clave.push({ t: tPickup, val: 2 });
+          }
+          continue;
+        }
+
+        const sec = getArrangementAtTime(tA + 0.05);
+        for (let i = 0; i < INSTRUMENTS.length; i++) {
+          const instId = INSTRUMENTS[i].id;
+          if (!sec.activeInstruments.includes(instId)) continue;
+
+          const pat = instId === 'clave'
+            ? (state.claveDir === '2-3' ? BASE_PATTERNS.clave23 : BASE_PATTERNS.clave32)
+            : ((sec.patternOverrides && sec.patternOverrides[instId]) || BASE_PATTERNS[instId]);
+
+          for (let s = 0; s < 16; s++) {
+            const val = pat[s];
+            if (val > 0) {
+              const tNote = tA + (s / 16) * dur;
+              if (tNote <= 314.65) {
+                songNotesByInst[instId].push({ t: tNote, val });
+              }
+            }
+          }
+        }
+      }
+
+      INSTRUMENTS.forEach((inst) => {
+        songNotesByInst[inst.id].sort((a, b) => a.t - b.t);
+      });
+    }
+
+    // Mide y cachea dimensiones fuera del bucle de animación para evitar reflows (tope DPR 2.5 para fluidez en gama móvil alta)
+    function measureLayoutCaches() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      if (timelineViewport) {
+        cachedTrackWidth = timelineViewport.clientWidth || 240;
+      }
+      if (instrumentLabelsHeader) {
+        cachedTimelineHeaderCssH = instrumentLabelsHeader.offsetHeight || 38;
+      }
+      if (timelineCanvas) {
+        const rect = timelineCanvas.getBoundingClientRect();
+        cachedTimelineCssW = Math.max(160, rect.width || cachedTrackWidth);
+        cachedTimelineCssH = Math.max(300, rect.height || 458);
+        if (!instrumentLabelsHeader) {
+          cachedTimelineHeaderCssH = cachedTimelineCssH < 500 ? 38 : 46;
+        }
+        const targetW = Math.round(cachedTimelineCssW * dpr);
+        const targetH = Math.round(cachedTimelineCssH * dpr);
+        if (timelineCanvas.width !== targetW || timelineCanvas.height !== targetH || cachedTimelineDpr !== dpr) {
+          timelineCanvas.width = targetW;
+          timelineCanvas.height = targetH;
+          cachedTimelineWidth = targetW;
+          cachedTimelineHeight = targetH;
+          cachedTimelineDpr = dpr;
+        }
+      }
+      if (globalArrangementBar) {
+        cachedGlobalBarWidth = globalArrangementBar.clientWidth || 320;
+      }
+      if (spectrumCanvas) {
+        const rect = spectrumCanvas.getBoundingClientRect();
+        const targetW = Math.max(100, Math.floor(rect.width * dpr));
+        const targetH = Math.max(80, Math.floor(rect.height * dpr));
+        if (spectrumCanvas.width !== targetW || spectrumCanvas.height !== targetH || cachedCanvasDpr !== dpr) {
+          spectrumCanvas.width = targetW;
+          spectrumCanvas.height = targetH;
+          cachedCanvasWidth = targetW;
+          cachedCanvasHeight = targetH;
+          cachedCanvasDpr = dpr;
+
+          activeSpectrumGrad = spectrumCtx.createLinearGradient(0, targetH, 0, 0);
+          activeSpectrumGrad.addColorStop(0, '#d97706');
+          activeSpectrumGrad.addColorStop(0.65, '#facc15');
+          activeSpectrumGrad.addColorStop(1, '#fef08a');
+
+          mutedSpectrumGrad = spectrumCtx.createLinearGradient(0, targetH, 0, 0);
+          mutedSpectrumGrad.addColorStop(0, 'rgba(120, 113, 108, 0.28)');
+          mutedSpectrumGrad.addColorStop(1, 'rgba(168, 162, 158, 0.35)');
+        }
+      }
+    }
+
+    function setupResizeObservers() {
+      measureLayoutCaches();
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => measureLayoutCaches());
+        if (timelineViewport) ro.observe(timelineViewport);
+        if (timelineCanvas) ro.observe(timelineCanvas);
+        if (instrumentLabelsHeader) ro.observe(instrumentLabelsHeader);
+        if (globalArrangementBar) ro.observe(globalArrangementBar);
+        if (spectrumCanvas) ro.observe(spectrumCanvas);
+      } else {
+        window.addEventListener('resize', measureLayoutCaches, { passive: true });
+      }
+      window.addEventListener('orientationchange', () => setTimeout(measureLayoutCaches, 120), { passive: true });
+    }
+
+    // Reloj de audio interpolado: mantiene el movimiento fluido a 60/120fps entre actualizaciones de <audio>.currentTime
+    function resetSmoothAudioClock(timeSec = externalAudioEl.currentTime || 0, nowMs = performance.now()) {
+      state.clockAnchored = true;
+      state.clockAnchorAudio = timeSec;
+      state.clockAnchorPerf = nowMs;
+      state.lastRawAudioTime = timeSec;
+      state.lastSmoothSongTime = timeSec;
+    }
+
+    function getSmoothSongTime(nowMs) {
+      const raw = externalAudioEl.currentTime || 0;
+      const rate = externalAudioEl.playbackRate || 1;
+      if (!state.clockAnchored) {
+        resetSmoothAudioClock(raw, nowMs);
+        return raw;
+      }
+
+      const predicted = state.clockAnchorAudio + ((nowMs - state.clockAnchorPerf) / 1000) * rate;
+      if (Math.abs(raw - state.lastRawAudioTime) > 0.0005) {
+        state.lastRawAudioTime = raw;
+        const drift = raw - predicted;
+        if (Math.abs(drift) > 0.09) {
+          resetSmoothAudioClock(raw, nowMs);
+          return raw;
+        }
+        const blended = Math.max(state.lastSmoothSongTime, predicted + drift * 0.25);
+        state.clockAnchorAudio = blended;
+        state.clockAnchorPerf = nowMs;
+        state.lastSmoothSongTime = blended;
+        return blended;
+      }
+
+      // Si el audio se detiene momentáneamente por buffering, no adelantarse demasiado
+      if (predicted - raw > 0.12) {
+        resetSmoothAudioClock(raw, nowMs);
+        return raw;
+      }
+
+      const smooth = Math.max(state.lastSmoothSongTime, predicted);
+      state.lastSmoothSongTime = smooth;
+      return smooth;
+    }
+
+    // Renderiza únicamente las etiquetas fijas de la columna izquierda (adaptadas a móvil y escritorio)
+    function renderInstrumentRows() {
+      instrumentLabelsCol.innerHTML = '';
+
+      INSTRUMENTS.forEach((inst) => {
+        const audible = isInstrumentAudible(inst.id);
+        const inSection = isInstrumentInArrangement(inst.id);
+        const isIsolated = state.isolatedId === inst.id;
+
+        const rowOpacityClass = isIsolated
+          ? 'opacity-100 bg-amber-500/10'
+          : audible && inSection
+          ? 'opacity-100 bg-charcoal'
+          : audible
+          ? 'opacity-50 bg-obsidian/60'
+          : 'opacity-35 bg-obsidian/40';
+
+        const labelRow = document.createElement('div');
+        labelRow.dataset.instRow = inst.id;
+        labelRow.title = isIsolated
+          ? 'Toca para volver a escuchar todos los instrumentos'
+          : `Toca para aislar ${inst.name}`;
+        labelRow.className = `group h-[42px] sm:h-[52px] px-2 sm:px-3 border-b border-stone-800/70 last:border-b-0 flex items-center justify-between gap-1.5 sm:gap-2 transition-colors cursor-pointer active:bg-stone-800/70 ${rowOpacityClass} ${
+          isIsolated ? 'bg-amber-500/15 border-l-2 border-l-amber-400' : 'sm:hover:bg-stone-800/50'
+        }`;
+        labelRow.addEventListener('click', () => toggleInstrumentIsolation(inst.id));
+
+        const infoBox = document.createElement('div');
+        infoBox.className = 'min-w-0 flex-1';
+
+        const nameEl = document.createElement('div');
+        nameEl.dataset.instName = inst.id;
+        nameEl.className = `text-[11px] sm:text-[13px] font-semibold truncate transition-colors flex items-center gap-1.5 leading-tight ${
+          isIsolated ? 'text-amber-300' : audible ? 'text-cream' : 'text-stone-400'
+        }`;
+
+        const dotEl = document.createElement('span');
+        dotEl.className = 'w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full shrink-0';
+        dotEl.style.backgroundColor = inst.color;
+
+        const mobileNameText = document.createElement('span');
+        mobileNameText.className = 'sm:hidden truncate';
+        mobileNameText.textContent = inst.shortName || inst.name;
+
+        const desktopNameText = document.createElement('span');
+        desktopNameText.className = 'hidden sm:inline truncate';
+        desktopNameText.textContent = inst.name;
+
+        nameEl.appendChild(dotEl);
+        nameEl.appendChild(mobileNameText);
+        nameEl.appendChild(desktopNameText);
+
+        const freqEl = document.createElement('div');
+        freqEl.className = 'text-[9px] sm:text-[10px] font-mono text-stone-400 truncate pl-3 sm:pl-3.5 leading-tight mt-0.5';
+
+        const mobileFreqText = document.createElement('span');
+        mobileFreqText.className = 'sm:hidden';
+        mobileFreqText.textContent = inSection ? (inst.shortFreq || inst.freqLabel) : 'En espera';
+
+        const desktopFreqText = document.createElement('span');
+        desktopFreqText.className = 'hidden sm:inline';
+        desktopFreqText.textContent = inSection ? inst.freqLabel : `${inst.freqLabel} · En espera`;
+
+        freqEl.appendChild(mobileFreqText);
+        freqEl.appendChild(desktopFreqText);
+
+        infoBox.appendChild(nameEl);
+        infoBox.appendChild(freqEl);
+
+        const statusPill = document.createElement('span');
+        if (isIsolated) {
+          statusPill.className = 'shrink-0 px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-mono font-semibold bg-amber-400 text-stone-950 shadow-sm';
+          statusPill.innerHTML = '<span class="sm:hidden">Solo</span><span class="hidden sm:inline">Aislado</span>';
+        } else {
+          statusPill.className = 'hidden sm:inline-block shrink-0 px-2 py-0.5 rounded-full text-[10px] font-mono text-stone-400 opacity-0 group-hover:opacity-100 transition-opacity border border-stone-700 bg-surface';
+          statusPill.textContent = 'Aislar';
+        }
+
+        labelRow.appendChild(infoBox);
+        labelRow.appendChild(statusPill);
+        instrumentLabelsCol.appendChild(labelRow);
+      });
+    }
+
+    // Dibuja el lienzo continuo de notas deslizantes de derecha a izquierda hacia la línea vertical fija
+    function drawTimelineCanvas(curTime, isVisualActive, useSongTimeline) {
+      if (cachedTimelineWidth < 50 || cachedTimelineHeight < 50) {
+        measureLayoutCaches();
+      }
+      const ctx = timelineCtx;
+      const W = cachedTimelineWidth;
+      const H = cachedTimelineHeight;
+      const dpr = cachedTimelineDpr;
+      const isCompact = cachedTimelineCssW < 360;
+
+      const headerH = (cachedTimelineHeaderCssH / cachedTimelineCssH) * H;
+      const rowH = (H - headerH) / INSTRUMENTS.length;
+
+      // En pantallas móviles estrechas acortamos la ventana visible (1.85s) para mantener separación clara entre golpes
+      const WINDOW_SEC = isCompact ? 1.85 : 2.55;
+      const PLAYHEAD_RATIO = isCompact ? 0.205 : 0.185;
+      const playheadX = Math.round(W * PLAYHEAD_RATIO);
+      const pxPerSec = W / WINDOW_SEC;
+      const minVisTime = curTime - (playheadX / pxPerSec) - 0.14;
+      const maxVisTime = curTime + ((W - playheadX) / pxPerSec) + 0.14;
+
+      // 1. Fondo limpio oscuro + cabecera + divisores sutiles por fila
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#0e0d0b';
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = '#12100e';
+      ctx.fillRect(0, 0, W, headerH);
+
+      if (state.isolatedId) {
+        const isoIdx = INSTRUMENTS.findIndex((i) => i.id === state.isolatedId);
+        if (isoIdx >= 0) {
+          ctx.fillStyle = 'rgba(250, 204, 21, 0.045)';
+          ctx.fillRect(0, headerH + isoIdx * rowH, W, rowH);
+        }
+      }
+
+      ctx.strokeStyle = 'rgba(245, 240, 230, 0.10)';
+      ctx.lineWidth = Math.max(1, 1 * dpr);
+      ctx.beginPath();
+      ctx.moveTo(0, headerH);
+      ctx.lineTo(W, headerH);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(245, 240, 230, 0.055)';
+      ctx.beginPath();
+      for (let r = 1; r < INSTRUMENTS.length; r++) {
+        const y = headerH + r * rowH;
+        ctx.moveTo(0, y);
+        ctx.lineTo(W, y);
+      }
+      ctx.stroke();
+
+      // 2. Números de tiempos 1..8 deslizándose suavemente arriba + guías sutiles de compás
+      const styleInfo = DANCE_STYLES[state.danceStyle];
+      const activeBeatFontPx = isCompact ? 13 : 15;
+      const idleBeatFontPx = isCompact ? 11.5 : 13;
+      const brkFontPx = isCompact ? 7.5 : 8.5;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      const drawBeatItem = (t, beat, beatDur) => {
+        const x = playheadX + (t - curTime) * pxPerSec;
+        if (x < -24 * dpr || x > W + 24 * dpr) return;
+
+        const fadeZone = (isCompact ? 18 : 28) * dpr;
+        const edgeFade = x > W - fadeZone ? Math.max(0.05, (W - x) / fadeZone) : 1;
+        if (beat === 1 || beat === 5) {
+          ctx.globalAlpha = (beat === 1 ? 0.065 : 0.03) * edgeFade;
+          ctx.strokeStyle = beat === 1 ? '#facc15' : '#f5f0e6';
+          ctx.lineWidth = Math.max(1, 1 * dpr);
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, H);
+          ctx.stroke();
+        }
+
+        const halfBeat = (beatDur || 0.27) * 0.48;
+        const isBeatNow = isVisualActive && Math.abs(t - curTime) <= halfBeat;
+        const isPassed = t < curTime - halfBeat;
+        const isBreak = styleInfo.breakBeats.includes(beat);
+        const isStep = styleInfo.stepBeats.includes(beat);
+
+        ctx.globalAlpha = edgeFade;
+        ctx.font = `600 ${Math.round((isBeatNow ? activeBeatFontPx : idleBeatFontPx) * dpr)}px "JetBrains Mono", monospace`;
+        if (isBeatNow) {
+          ctx.fillStyle = '#facc15';
+        } else if (isPassed) {
+          ctx.fillStyle = 'rgba(168, 162, 158, 0.34)';
+        } else if (isBreak) {
+          ctx.fillStyle = 'rgba(251, 191, 36, 0.92)';
+        } else if (isStep) {
+          ctx.fillStyle = 'rgba(245, 240, 230, 0.86)';
+        } else {
+          ctx.fillStyle = 'rgba(168, 162, 158, 0.50)';
+        }
+        ctx.fillText(String(beat), x, headerH * (isBreak ? 0.41 : 0.50));
+
+        if (isBreak) {
+          ctx.font = `600 ${Math.round(brkFontPx * dpr)}px "JetBrains Mono", monospace`;
+          ctx.fillStyle = isBeatNow
+            ? '#34d399'
+            : isPassed
+            ? 'rgba(52, 211, 153, 0.26)'
+            : 'rgba(52, 211, 153, 0.72)';
+          ctx.fillText('BRK', x, headerH * 0.78);
+        }
+      };
+
+      if (useSongTimeline) {
+        for (let i = lowerBoundByTime(songBeats, minVisTime); i < songBeats.length; i++) {
+          const bObj = songBeats[i];
+          if (bObj.t > maxVisTime) break;
+          drawBeatItem(bObj.t, bObj.beat, bObj.beatDur);
+        }
+      } else {
+        const stepDur = 30 / state.bpm;
+        const beatDur = stepDur * 2;
+        const bStart = Math.max(0, Math.floor(minVisTime / beatDur) - 1);
+        const bEnd = Math.ceil(maxVisTime / beatDur) + 1;
+        for (let bIdx = bStart; bIdx <= bEnd; bIdx++) {
+          drawBeatItem(bIdx * beatDur, (bIdx % 8) + 1, beatDur);
+        }
+      }
+
+      // 3. Línea vertical dorada FIJA de referencia
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.11)';
+      ctx.lineWidth = (isCompact ? 4 : 5) * dpr;
+      ctx.beginPath();
+      ctx.moveTo(playheadX, 0);
+      ctx.lineTo(playheadX, H);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(234, 179, 8, 0.78)';
+      ctx.lineWidth = Math.max(1.4, (isCompact ? 1.5 : 1.75) * dpr);
+      ctx.beginPath();
+      ctx.moveTo(playheadX, 0);
+      ctx.lineTo(playheadX, H);
+      ctx.stroke();
+
+      // 4. Marcas rítmicas escaladas para móvil y escritorio entrando fluidamente desde la derecha
+      const HIT_HALF_SEC = 0.072;
+      const w2 = (isCompact ? 11 : 14.5) * dpr;
+      const h2 = (isCompact ? 19.5 : 25) * dpr;
+      const r2 = (isCompact ? 3.8 : 4.8) * dpr;
+      const w1 = (isCompact ? 7 : 9) * dpr;
+      const h1 = (isCompact ? 9 : 11) * dpr;
+      const r1 = (isCompact ? 2.6 : 3.2) * dpr;
+      const noteFadeZone = (isCompact ? 18 : 26) * dpr;
+
+      const drawNoteMark = (t, val, cy, audible) => {
+        const x = playheadX + (t - curTime) * pxPerSec;
+        if (x < -20 * dpr || x > W + 20 * dpr) return;
+
+        const edgeFade = x > W - noteFadeZone ? Math.max(0.04, (W - x) / noteFadeZone) : 1;
+        const dt = t - curTime;
+        const baseW = val === 2 ? w2 : w1;
+        const baseH = val === 2 ? h2 : h1;
+        const baseR = val === 2 ? r2 : r1;
+
+        if (!audible) {
+          // Siluetas tenues para los demás instrumentos cuando uno está aislado (estilo video de referencia)
+          ctx.globalAlpha = (val === 2 ? 0.085 : 0.048) * edgeFade;
+          ctx.fillStyle = '#f2ede4';
+          ctx.beginPath();
+          ctx.roundRect(x - baseW * 0.5, cy - baseH * 0.5, baseW, baseH, baseR);
+          ctx.fill();
+          return;
+        }
+
+        const absDt = Math.abs(dt);
+        if (isVisualActive && absDt <= HIT_HALF_SEC) {
+          const hitAmt = 1 - absDt / HIT_HALF_SEC;
+          const scale = 1 + (val === 2 ? 0.16 : 0.12) * hitAmt;
+          const pw = baseW * scale;
+          const ph = baseH * scale;
+          const pr = baseR * scale;
+          const haloPad = 4.5 * dpr * hitAmt;
+
+          ctx.globalAlpha = 0.30 * hitAmt * edgeFade;
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath();
+          ctx.roundRect(x - pw * 0.5 - haloPad, cy - ph * 0.5 - haloPad, pw + haloPad * 2, ph + haloPad * 2, pr + haloPad * 0.7);
+          ctx.fill();
+
+          ctx.globalAlpha = (0.85 + 0.15 * hitAmt) * edgeFade;
+          ctx.fillStyle = val === 2 ? '#facc15' : '#fde047';
+          ctx.beginPath();
+          ctx.roundRect(x - pw * 0.5, cy - ph * 0.5, pw, ph, pr);
+          ctx.fill();
+        } else if (dt < 0) {
+          // Ya cruzó la línea hacia la izquierda: se atenúa suavemente
+          ctx.globalAlpha = (val === 2 ? 0.23 : 0.12) * edgeFade;
+          ctx.fillStyle = '#e7e0d3';
+          ctx.beginPath();
+          ctx.roundRect(x - baseW * 0.5, cy - baseH * 0.5, baseW, baseH, baseR);
+          ctx.fill();
+        } else {
+          // Se aproxima desde la derecha hacia la línea fija
+          ctx.globalAlpha = (val === 2 ? 0.92 : 0.44) * edgeFade;
+          ctx.fillStyle = val === 2 ? '#f5f0e6' : '#d6cfc2';
+          ctx.beginPath();
+          ctx.roundRect(x - baseW * 0.5, cy - baseH * 0.5, baseW, baseH, baseR);
+          ctx.fill();
+        }
+      };
+
+      if (useSongTimeline) {
+        for (let r = 0; r < INSTRUMENTS.length; r++) {
+          const inst = INSTRUMENTS[r];
+          const cy = headerH + (r + 0.5) * rowH;
+          const audible = !state.isolatedId || state.isolatedId === inst.id;
+          const notes = songNotesByInst[inst.id] || [];
+          for (let k = lowerBoundByTime(notes, minVisTime); k < notes.length; k++) {
+            const n = notes[k];
+            if (n.t > maxVisTime) break;
+            drawNoteMark(n.t, n.val, cy, audible);
+          }
+        }
+      } else {
+        const stepDur = 30 / state.bpm;
+        const sStart = Math.max(0, Math.floor(minVisTime / stepDur) - 1);
+        const sEnd = Math.ceil(maxVisTime / stepDur) + 1;
+        for (let r = 0; r < INSTRUMENTS.length; r++) {
+          const inst = INSTRUMENTS[r];
+          const cy = headerH + (r + 0.5) * rowH;
+          const audible = !state.isolatedId || state.isolatedId === inst.id;
+          const pat = getPatternForInstrument(inst.id);
+          for (let sIdx = sStart; sIdx <= sEnd; sIdx++) {
+            const val = pat[sIdx % 16];
+            if (val > 0) {
+              drawNoteMark(sIdx * stepDur, val, cy, audible);
+            }
+          }
+        }
+      }
+
+      // Punto luminoso superior en la línea fija
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.arc(playheadX, headerH, 3.2 * dpr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Renderiza la barra global de los 288 compases de toda la canción (0:00 - 5:17)
+    function renderGlobalArrangementBar() {
+      if (!globalArrangementBar) return;
+      globalArrangementBar.innerHTML = '';
+      SONG_ARRANGEMENT.forEach((sec) => {
+        const widthPct = ((sec.endSec - sec.startSec) / SONG_DURATION_SEC) * 100;
+        const block = document.createElement('button');
+        block.type = 'button';
+        block.dataset.arrId = sec.id;
+        block.style.width = `${widthPct}%`;
+        block.style.backgroundColor = sec.color;
+        block.title = `${sec.name} (Compases ${sec.barStart}–${sec.barEnd})`;
+        block.className = `h-full border-r border-obsidian/70 hover:brightness-125 transition-all relative flex items-center justify-center overflow-hidden cursor-pointer ${
+          state.activeArrangementId === sec.id ? 'ring-1 ring-inset ring-amber-300/80 brightness-125' : 'opacity-80'
+        }`;
+        if (widthPct > 8) {
+          const lbl = document.createElement('span');
+          lbl.className = widthPct > 12
+            ? 'text-[8px] sm:text-[9px] font-mono text-cream/90 truncate px-0.5 sm:px-1 pointer-events-none'
+            : 'hidden sm:inline text-[9px] font-mono text-cream/90 truncate px-1 pointer-events-none';
+          lbl.textContent = sec.name.split('(')[0].replace('Intro · ', '').trim();
+          block.appendChild(lbl);
+        }
+        block.addEventListener('click', () => {
+          ensureAudioContext();
+          externalAudioEl.currentTime = sec.startSec;
+          resetSmoothAudioClock(sec.startSec);
+          state.activeArrangementId = sec.id;
+          updateArrangementLabels(sec, sec.barStart);
+          renderGlobalArrangementBar();
+          renderInstrumentRows();
+          if (externalAudioEl.paused) {
+            externalAudioEl.play().catch(() => {});
+          }
+        });
+        globalArrangementBar.appendChild(block);
+      });
+      globalArrangementBar.appendChild(globalSongPlayhead);
+    }
+
+    function updateArrangementLabels(sec, currentBarNum) {
+      if (!sec) return;
+      if (lastDisplayedSecId !== sec.id) {
+        lastDisplayedSecId = sec.id;
+        arrangementSectionLabel.textContent = sec.name;
+        const activeNames = INSTRUMENTS
+          .filter((i) => sec.activeInstruments.includes(i.id))
+          .map((i) => i.name.split(' ')[0]);
+        arrangementInstrumentsSummary.textContent = `Activos: ${activeNames.join(', ')}`;
+      }
+      const barText = `Compás ${currentBarNum} / ${TOTAL_SONG_BARS}`;
+      if (lastDisplayedBarText !== barText) {
+        lastDisplayedBarText = barText;
+        currentBarDisplay.textContent = barText;
+      }
+    }
+
+    // Actualiza indicadores superiores y dibuja el lienzo continuo en cada fotograma
+    function updatePlayheadVisual(stepFloat, curTimeSec, hasFreqData, builtInCycleIdx = -1) {
+      const activeStep = Math.floor(((stepFloat % 16) + 16) % 16);
+      const activeBeat = Math.floor(activeStep / 2) + 1;
+      const isSongPlaying = !externalAudioEl.paused && !externalAudioEl.ended;
+      const isVisualActive = state.isPlaying || isSongPlaying;
+      const useSongTimeline = state.isBuiltInTrack && !state.isPlaying;
+
+      if (lastDisplayedBeat !== activeBeat) {
+        lastDisplayedBeat = activeBeat;
+        currentBeatDisplay.textContent = activeBeat;
+      }
+
+      if (useSongTimeline && (isSongPlaying || state.hasExternalTrack)) {
+        const sec = getCurrentArrangementSection() || SONG_ARRANGEMENT[0];
+        const cycleIdx = builtInCycleIdx >= 0 ? builtInCycleIdx : getBuiltInCyclePosition(curTimeSec).cycleIdx;
+        const globalBar = Math.min(TOTAL_SONG_BARS, cycleIdx * 2 + (activeBeat <= 4 ? 1 : 2));
+        updateArrangementLabels(sec, globalBar);
+      } else {
+        const activeBar = activeBeat <= 4 ? 1 : 2;
+        const barText = `Compás ${activeBar}`;
+        if (lastDisplayedBarText !== barText) {
+          lastDisplayedBarText = barText;
+          currentBarDisplay.textContent = barText;
+        }
+      }
+
+      drawTimelineCanvas(curTimeSec, isVisualActive, useSongTimeline);
+    }
+
+    // Avanza un paso rítmico (corchea) y dispara sonidos correspondientes en modo Sinte guía
+    function advanceStep() {
+      const stepIdx = state.currentStep;
+
+      INSTRUMENTS.forEach((inst) => {
+        if (!isInstrumentAudible(inst.id)) return;
+        const pattern = getPatternForInstrument(inst.id);
+        const val = pattern[stepIdx];
+        if (val > 0) {
+          triggerInstrumentSound(inst.id, val);
+        }
+      });
+
+      state.currentStep = (state.currentStep + 1) % 16;
+    }
+
+    // Bucle principal de animación y temporización rítmica
+    let lastLiveBpmShown = -1;
+    function mainLoop(timestamp) {
+      if (!state.lastFrameTime) {
+        state.lastFrameTime = timestamp;
+      }
+      const dtSec = Math.min(0.1, (timestamp - state.lastFrameTime) / 1000);
+      state.lastFrameTime = timestamp;
+
+      // Ahorro de batería en móvil cuando la pestaña está en segundo plano (el audio HTML5 sigue sonando)
+      if (document.hidden && !state.isPlaying) {
+        requestAnimationFrame(mainLoop);
+        return;
+      }
+
+      const isSongPlaying = !externalAudioEl.paused && !externalAudioEl.ended;
+      const hasAnalyserData = !!(analyser && freqDataArray && audioCtx && (
+        state.isPlaying ||
+        state.micActive ||
+        (isSongPlaying && (externalAudioEl.currentTime || 0) > 0)
+      ));
+
+      // Una sola lectura FFT por frame para toda la aplicación
+      if (hasAnalyserData) {
+        analyser.getByteFrequencyData(freqDataArray);
+      }
+
+      if (state.isPlaying) {
+        const stepDurationSec = 30 / state.bpm;
+        state.synthElapsedSec += dtSec;
+        state.stepAccumulator += dtSec;
+
+        while (state.stepAccumulator >= stepDurationSec) {
+          state.stepAccumulator -= stepDurationSec;
+          advanceStep();
+        }
+
+        const fractionalStep = state.currentStep + state.stepAccumulator / stepDurationSec;
+        updatePlayheadVisual(fractionalStep, state.synthElapsedSec, hasAnalyserData);
+      } else if (isSongPlaying) {
+        const curSecTime = getSmoothSongTime(timestamp);
+        const duration = externalAudioEl.duration || SONG_DURATION_SEC;
+        if (globalSongPlayhead) {
+          const globalPx = Math.min(1, Math.max(0, curSecTime / duration)) * cachedGlobalBarWidth;
+          globalSongPlayhead.style.transform = `translate3d(${globalPx.toFixed(1)}px, 0, 0)`;
+        }
+
+        if (state.isBuiltInTrack) {
+          const arrSec = getArrangementAtTime(curSecTime);
+          if (arrSec && arrSec.id !== state.activeArrangementId) {
+            state.activeArrangementId = arrSec.id;
+            renderGlobalArrangementBar();
+            renderInstrumentRows();
+          }
+
+          const { stepFloat, cycleIdx, localBpm } = getBuiltInCyclePosition(curSecTime);
+          if (localBpm !== lastLiveBpmShown) {
+            lastLiveBpmShown = localBpm;
+            state.bpm = localBpm;
+            bpmSlider.value = localBpm;
+            bpmValue.textContent = String(localBpm);
+          }
+
+          const discreteStep = Math.floor(stepFloat);
+          if (discreteStep !== state.lastSyncedStep) {
+            state.lastSyncedStep = discreteStep;
+            state.currentStep = discreteStep;
+          }
+          updatePlayheadVisual(stepFloat, curSecTime, hasAnalyserData, cycleIdx);
+        } else {
+          // Pista externa personalizada: usa el BPM seleccionado manualmente
+          const stepDurationSec = 30 / state.bpm;
+          const elapsed = Math.max(0, curSecTime - state.songOffsetSec);
+          const totalStepsFloat = elapsed / stepDurationSec;
+          const stepFloat = ((totalStepsFloat % 16) + 16) % 16;
+          const discreteStep = Math.floor(stepFloat);
+
+          if (discreteStep !== state.lastSyncedStep) {
+            state.lastSyncedStep = discreteStep;
+            state.currentStep = discreteStep;
+          }
+          updatePlayheadVisual(stepFloat, elapsed, hasAnalyserData);
+        }
+      } else {
+        const pausedTime = state.isBuiltInTrack ? (externalAudioEl.currentTime || 0) : state.synthElapsedSec;
+        const pausedPos = state.isBuiltInTrack
+          ? getBuiltInCyclePosition(pausedTime)
+          : { stepFloat: state.currentStep, cycleIdx: -1 };
+        updatePlayheadVisual(pausedPos.stepFloat, pausedTime, hasAnalyserData, pausedPos.cycleIdx);
+      }
+
+      drawFrequencySpectrum(hasAnalyserData);
+      requestAnimationFrame(mainLoop);
+    }
+
+    // Convierte frecuencia (Hz) a posición X normalizada (0..1) en escala logarítmica 40 Hz -> 12.5 kHz
+    const MIN_SPEC_HZ = 40;
+    const MAX_SPEC_HZ = 12500;
+    function freqToNormX(hz) {
+      const clamped = Math.max(MIN_SPEC_HZ, Math.min(MAX_SPEC_HZ, hz));
+      return Math.log(clamped / MIN_SPEC_HZ) / Math.log(MAX_SPEC_HZ / MIN_SPEC_HZ);
+    }
+
+    function normXToFreq(norm) {
+      return MIN_SPEC_HZ * Math.pow(MAX_SPEC_HZ / MIN_SPEC_HZ, norm);
+    }
+
+    // Dibuja el espectro logarítmico + franja del instrumento aislado + medidores Graves/Medios/Agudos
+    function drawFrequencySpectrum(hasAnalyserData) {
+      const dpr = cachedCanvasDpr;
+      const targetW = cachedCanvasWidth;
+      const targetH = cachedCanvasHeight;
+
+      spectrumCtx.clearRect(0, 0, targetW, targetH);
+
+      // Resaltado visual de la banda aislada activa
+      const activeIsolated = state.isolatedId
+        ? INSTRUMENTS.find((i) => i.id === state.isolatedId) || null
+        : null;
+      if (activeIsolated) {
+        const x1 = freqToNormX(activeIsolated.minHz) * targetW;
+        const x2 = freqToNormX(activeIsolated.maxHz) * targetW;
+        spectrumCtx.fillStyle = 'rgba(250, 204, 21, 0.09)';
+        spectrumCtx.fillRect(x1, 0, Math.max(6 * dpr, x2 - x1), targetH);
+        spectrumCtx.strokeStyle = 'rgba(250, 204, 21, 0.35)';
+        spectrumCtx.lineWidth = 1.5 * dpr;
+        spectrumCtx.strokeRect(x1, 0, Math.max(6 * dpr, x2 - x1), targetH);
+      }
+
+      // Líneas de cuadrícula horizontales y marcadores de frecuencia
+      spectrumCtx.strokeStyle = 'rgba(245, 240, 230, 0.06)';
+      spectrumCtx.lineWidth = 1 * dpr;
+      for (let i = 1; i < 4; i++) {
+        const y = (targetH / 4) * i;
+        spectrumCtx.beginPath();
+        spectrumCtx.moveTo(0, y);
+        spectrumCtx.lineTo(targetW, y);
+        spectrumCtx.stroke();
+      }
+      [100, 250, 600, 1500, 4000, 8000].forEach((hz) => {
+        const x = freqToNormX(hz) * targetW;
+        spectrumCtx.beginPath();
+        spectrumCtx.moveTo(x, 0);
+        spectrumCtx.lineTo(x, targetH);
+        spectrumCtx.stroke();
+      });
+
+      let lowEnergy = 0;
+      let midEnergy = 0;
+      let highEnergy = 0;
+      const isCompactSpec = targetW < 420 * dpr;
+      const barCount = isCompactSpec ? 36 : 56;
+      const barGap = (isCompactSpec ? 2.0 : 2.5) * dpr;
+      const barWidth = Math.max(2 * dpr, (targetW - barGap * (barCount - 1)) / barCount);
+
+      if (hasAnalyserData) {
+        const len = freqDataArray.length;
+        const binHz = audioCtx.sampleRate / analyser.fftSize;
+
+        for (let i = 0; i < barCount; i++) {
+          const fStart = normXToFreq(i / barCount);
+          const fEnd = normXToFreq((i + 1) / barCount);
+          const bStart = Math.max(1, Math.floor(fStart / binHz));
+          const bEnd = Math.min(len - 1, Math.max(bStart, Math.ceil(fEnd / binHz)));
+
+          let peak = 0;
+          for (let b = bStart; b <= bEnd; b++) {
+            if (freqDataArray[b] > peak) peak = freqDataArray[b];
+          }
+          const norm = peak / 255;
+          const barH = Math.max(3 * dpr, norm * (targetH - 24 * dpr));
+
+          const centerF = (fStart + fEnd) * 0.5;
+          const inSoloBand = !activeIsolated || (centerF >= activeIsolated.minHz && centerF <= activeIsolated.maxHz);
+
+          spectrumCtx.fillStyle = inSoloBand ? activeSpectrumGrad : mutedSpectrumGrad;
+          const x = i * (barWidth + barGap);
+          const y = targetH - barH;
+          spectrumCtx.beginPath();
+          spectrumCtx.roundRect(x, y, barWidth, barH, 3 * dpr);
+          spectrumCtx.fill();
+        }
+
+        // Energía real por rango en Hz (independiente de sampleRate)
+        const energyForHz = (hzFrom, hzTo, gainBoost) => {
+          const b0 = Math.max(1, Math.floor(hzFrom / binHz));
+          const b1 = Math.min(len - 1, Math.ceil(hzTo / binHz));
+          if (b1 < b0) return 0;
+          let sum = 0;
+          for (let b = b0; b <= b1; b++) sum += freqDataArray[b];
+          return Math.min(100, Math.round((sum / ((b1 - b0 + 1) * 255)) * gainBoost));
+        };
+
+        lowEnergy = energyForHz(40, 220, 130);
+        midEnergy = energyForHz(220, 2500, 155);
+        highEnergy = energyForHz(2500, 12000, 210);
+      } else {
+        spectrumCtx.fillStyle = 'rgba(245, 158, 11, 0.16)';
+        const barH = 4 * dpr;
+        for (let i = 0; i < barCount; i++) {
+          spectrumCtx.fillRect(i * (barWidth + barGap), targetH - barH, barWidth, barH);
+        }
+      }
+
+      if (lowEnergy !== lastLowEnergy) {
+        lastLowEnergy = lowEnergy;
+        lowBar.style.width = `${lowEnergy}%`;
+        lowDbVal.textContent = `${lowEnergy}%`;
+      }
+      if (midEnergy !== lastMidEnergy) {
+        lastMidEnergy = midEnergy;
+        midBar.style.width = `${midEnergy}%`;
+        midDbVal.textContent = `${midEnergy}%`;
+      }
+      if (highEnergy !== lastHighEnergy) {
+        lastHighEnergy = highEnergy;
+        highBar.style.width = `${highEnergy}%`;
+        highDbVal.textContent = `${highEnergy}%`;
+      }
+    }
+
+    // Event Listeners de control
+    clearIsolationBtn.addEventListener('click', () => {
+      ensureAudioContext();
+      state.isolatedId = null;
+      updateAudioSeparationRouting();
+      renderInstrumentRows();
+    });
+
+    bpmSlider.addEventListener('input', (e) => {
+      state.bpm = Number(e.target.value);
+      bpmValue.textContent = String(state.bpm);
+    });
+
+    function updateDanceButtonsUI() {
+      document.querySelectorAll('.dance-btn').forEach((btn) => {
+        const active = btn.dataset.dance === state.danceStyle;
+        if (active) {
+          btn.classList.remove('bg-surface', 'border-stone-800', 'text-stone-300');
+          btn.classList.add('bg-amber-500/20', 'border-amber-400', 'text-amber-200');
+        } else {
+          btn.classList.remove('bg-amber-500/20', 'border-amber-400', 'text-amber-200');
+          btn.classList.add('bg-surface', 'border-stone-800', 'text-stone-300');
+        }
+      });
+    }
+
+    // Toque o clic directo sobre cualquier fila del lienzo continuo (exacto en alturas de móvil y escritorio)
+    timelineCanvas.addEventListener('click', (e) => {
+      const rect = timelineCanvas.getBoundingClientRect();
+      const relY = e.clientY - rect.top;
+      const cssH = rect.height || cachedTimelineCssH || 458;
+      const headerCssH = instrumentLabelsHeader
+        ? instrumentLabelsHeader.offsetHeight
+        : cachedTimelineHeaderCssH;
+      if (relY < headerCssH) return;
+      const rowCssH = (cssH - headerCssH) / INSTRUMENTS.length;
+      const rowIdx = Math.floor((relY - headerCssH) / rowCssH);
+      if (rowIdx >= 0 && rowIdx < INSTRUMENTS.length) {
+        toggleInstrumentIsolation(INSTRUMENTS[rowIdx].id);
+      }
+    });
+
+    // Desbloqueo temprano de Web Audio en pantallas táctiles (iOS Safari / Android Chrome)
+    if (playerCard) {
+      playerCard.addEventListener('pointerdown', () => ensureAudioContext(), { passive: true });
+    }
+
+    document.querySelectorAll('.dance-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.danceStyle = btn.dataset.dance;
+        updateDanceButtonsUI();
+      });
+    });
+
+    const clave23Btn = document.getElementById('clave23Btn');
+    const clave32Btn = document.getElementById('clave32Btn');
+
+    function updateClaveButtonsUI() {
+      if (state.claveDir === '2-3') {
+        clave23Btn.className = 'px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-mono font-semibold transition cursor-pointer bg-amber-500 text-stone-950';
+        clave32Btn.className = 'px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-mono font-semibold transition cursor-pointer text-stone-300 hover:text-cream';
+      } else {
+        clave32Btn.className = 'px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-mono font-semibold transition cursor-pointer bg-amber-500 text-stone-950';
+        clave23Btn.className = 'px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-mono font-semibold transition cursor-pointer text-stone-300 hover:text-cream';
+      }
+    }
+
+    clave23Btn.addEventListener('click', () => {
+      state.claveDir = '2-3';
+      updateClaveButtonsUI();
+      buildSongTimelineData();
+      renderInstrumentRows();
+    });
+
+    clave32Btn.addEventListener('click', () => {
+      state.claveDir = '3-2';
+      updateClaveButtonsUI();
+      buildSongTimelineData();
+      renderInstrumentRows();
+    });
+
+    // Conecta el elemento <audio> al router de separación Web Audio API (una sola vez)
+    function connectExternalAudioSource() {
+      ensureAudioContext();
+      if (!externalMediaSource && audioCtx && sepGraph) {
+        try {
+          externalMediaSource = audioCtx.createMediaElementSource(externalAudioEl);
+          externalMediaSource.connect(sepGraph.input);
+          updateAudioSeparationRouting();
+        } catch (err) {
+          // Ya conectado o no soportado
+        }
+      }
+    }
+
+    // Botón grande de reproducir / pausar
+    const bigPlayBtn = document.getElementById('bigPlayBtn');
+    const bigPlayIcon = document.getElementById('bigPlayIcon');
+    const bigPauseIcon = document.getElementById('bigPauseIcon');
+    const bigPlayLabel = document.getElementById('bigPlayLabel');
+
+    function updateBigPlayButton() {
+      const playing = !externalAudioEl.paused && !externalAudioEl.ended;
+      bigPlayIcon.classList.toggle('hidden', playing);
+      bigPauseIcon.classList.toggle('hidden', !playing);
+      bigPlayLabel.textContent = playing ? 'Pausar' : (externalAudioEl.currentTime > 0 && !externalAudioEl.ended ? 'Continuar' : 'Reproducir');
+    }
+
+    bigPlayBtn.addEventListener('click', () => {
+      ensureAudioContext();
+      if (externalAudioEl.paused || externalAudioEl.ended) {
+        externalAudioEl.play().catch(() => {});
+      } else {
+        externalAudioEl.pause();
+      }
+    });
+    ['play', 'pause', 'ended', 'seeked'].forEach((ev) => externalAudioEl.addEventListener(ev, updateBigPlayButton));
+
+    // Al darle Play, mover barra o cambiar velocidad, anclamos el reloj interpolado
+    externalAudioEl.addEventListener('play', () => {
+      connectExternalAudioSource();
+      state.lastSyncedStep = -1;
+      resetSmoothAudioClock(externalAudioEl.currentTime || 0);
+    });
+
+    externalAudioEl.addEventListener('pause', () => {
+      state.clockAnchored = false;
+    });
+
+    externalAudioEl.addEventListener('ended', () => {
+      state.clockAnchored = false;
+    });
+
+    externalAudioEl.addEventListener('seeked', () => {
+      const t = externalAudioEl.currentTime || 0;
+      resetSmoothAudioClock(t);
+      if (globalSongPlayhead) {
+        const duration = externalAudioEl.duration || SONG_DURATION_SEC;
+        const globalPx = Math.min(1, Math.max(0, t / duration)) * cachedGlobalBarWidth;
+        globalSongPlayhead.style.transform = `translate3d(${globalPx.toFixed(1)}px, 0, 0)`;
+      }
+      if (state.isBuiltInTrack) {
+        const arrSec = getArrangementAtTime(t);
+        if (arrSec && arrSec.id !== state.activeArrangementId) {
+          state.activeArrangementId = arrSec.id;
+          renderGlobalArrangementBar();
+          renderInstrumentRows();
+        }
+        const { stepFloat, cycleIdx } = getBuiltInCyclePosition(t);
+        state.currentStep = Math.floor(stepFloat);
+        state.lastSyncedStep = state.currentStep;
+        if (externalAudioEl.paused) {
+          updatePlayheadVisual(stepFloat, t, false, cycleIdx);
+        }
+      }
+    });
+
+    externalAudioEl.addEventListener('ratechange', () => {
+      resetSmoothAudioClock(externalAudioEl.currentTime || 0);
+    });
+
+    // Actualiza indicador de tiempo mm:ss del reproductor externo solo cuando cambia el segundo
+    let lastDisplayedAudioSec = -1;
+    externalAudioEl.addEventListener('timeupdate', () => {
+      const s = Math.floor(externalAudioEl.currentTime || 0);
+      if (s === lastDisplayedAudioSec) return;
+      lastDisplayedAudioSec = s;
+      const mins = Math.floor(s / 60);
+      const secs = String(s % 60).padStart(2, '0');
+      songTimeDisplay.textContent = `${mins}:${secs}`;
+    });
+
+    // Activación / desactivación de micrófono para escuchar música ambiente o parlantes
+    micToggleBtn.addEventListener('click', async () => {
+      ensureAudioContext();
+
+      if (state.micActive) {
+        if (state.micStream) {
+          state.micStream.getTracks().forEach((t) => t.stop());
+        }
+        if (state.micSource) {
+          state.micSource.disconnect();
+        }
+        state.micActive = false;
+        micDot.classList.remove('bg-rose-400', 'animate-ping');
+        micDot.classList.add('bg-stone-500');
+        micBtnText.textContent = 'Micrófono';
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showNotice('Este navegador no soporta captura de micrófono.');
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        state.micStream = stream;
+        state.micSource = audioCtx.createMediaStreamSource(stream);
+        // Conectamos solo al analizador (no a los parlantes) para evitar acople/feedback
+        state.micSource.connect(analyser);
+        state.micActive = true;
+        micDot.classList.remove('bg-stone-500');
+        micDot.classList.add('bg-rose-400');
+        micBtnText.textContent = 'Mic activo';
+        showNotice('Micrófono conectado al analizador de frecuencias (sin retorno a parlantes).');
+      } catch (err) {
+        showNotice('Permiso de micrófono denegado o no disponible.');
+      }
+    });
+
+    // Arranque inicial
+    window.addEventListener('DOMContentLoaded', () => {
+      buildSongTimelineData();
+      renderGlobalArrangementBar();
+      renderInstrumentRows();
+      setupResizeObservers();
+      updateAudioSeparationRouting();
+      updatePlayheadVisual(getBuiltInCyclePosition(0).stepFloat, 0, false, 0);
+      requestAnimationFrame(mainLoop);
+    });
+  </script>
+</body>
+</html>

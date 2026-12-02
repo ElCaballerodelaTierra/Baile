@@ -1,5 +1,33 @@
 [
   {
+    "id": "2026-11-19-salsa-harry-baila-club",
+    "fecha": "2026-11-19",
+    "estudio": "Baila Club",
+    "profesor": "Harry",
+    "ritmo": "Salsa Cubana",
+    "titulo": "Clase de Salsa con Harry - 19 Nov",
+    "descripcion": "Secuencia de salsa en pareja con el profesor Harry enfocada en marcación musical y giros fluidos.",
+    "nivel": "Intermedio",
+    "figuras": ["Paso Básico", "Enchufla", "Dile que no"],
+    "notas": "Puedes editar el ritmo, profesor o figuras específicas desde el botón de editar.",
+    "videoUrl": "videos/Clase de Salsa del 19.11.26 con Harry.mp4",
+    "tipoVideo": "direct"
+  },
+  {
+    "id": "2026-11-19-salsa-lineal-cihualpilli",
+    "fecha": "2026-11-19",
+    "estudio": "Ritmos Latinos Cihualpilli",
+    "profesor": "Tony",
+    "ritmo": "Salsa Lineal",
+    "titulo": "Clase de Salsa - 19 Nov",
+    "descripcion": "Combinación de salsa del 19 de noviembre con énfasis en guía limpia y coordinación.",
+    "nivel": "Intermedio",
+    "figuras": ["Paso Básico", "Cross Body Lead", "Giro de pareja"],
+    "notas": "Puedes editar el estudio, ritmo o figuras específicas desde el botón de editar.",
+    "videoUrl": "videos/Clase de Salsa del 19.11.26.mp4",
+    "tipoVideo": "direct"
+  },
+  {
     "id": "2026-11-19-bachata-cihualpilli",
     "fecha": "2026-11-19",
     "estudio": "Ritmos Latinos Cihualpilli",
@@ -25,6 +53,34 @@
     "figuras": ["Paso Cumbia Atrás", "Giro por dentro", "Paseo lateral", "Cruce"],
     "notas": "Rebote constante y peso en los metatarsos. Evitar apresurar el regreso tras el giro.",
     "videoUrl": "videos/Clase_de_Cumbia_19.11.26.mp4",
+    "tipoVideo": "direct"
+  },
+  {
+    "id": "2026-11-18-bachata-baila-club",
+    "fecha": "2026-11-18",
+    "estudio": "Baila Club",
+    "profesor": "Harry, Enzo y Sofi",
+    "ritmo": "Bachata",
+    "titulo": "Clase de Bachata - 18 Nov",
+    "descripcion": "Coreografía de bachata del 18 de noviembre trabajando conexión de pareja y desplazamientos.",
+    "nivel": "Intermedio",
+    "figuras": ["Básico Lateral", "Giro guiado", "Remate"],
+    "notas": "Puedes editar el estudio, profesor o figuras específicas desde el botón de editar.",
+    "videoUrl": "videos/Clase de Bachata del 18.11.26.mp4",
+    "tipoVideo": "direct"
+  },
+  {
+    "id": "2026-11-18-cumbia-cihualpilli",
+    "fecha": "2026-11-18",
+    "estudio": "Ritmos Latinos Cihualpilli",
+    "profesor": "Tony",
+    "ritmo": "Cumbia",
+    "titulo": "Clase de Cumbia - 18 Nov",
+    "descripcion": "Rutina de cumbia del 18 de noviembre con vueltas en pareja y transiciones rítmicas.",
+    "nivel": "Básico - Intermedio",
+    "figuras": ["Paso Cumbia", "Vuelta sencilla", "Cruce"],
+    "notas": "Puedes editar el estudio, profesor o figuras específicas desde el botón de editar.",
+    "videoUrl": "videos/Clase de Cumbia del 18.11.26.mp4",
     "tipoVideo": "direct"
   },
   {
